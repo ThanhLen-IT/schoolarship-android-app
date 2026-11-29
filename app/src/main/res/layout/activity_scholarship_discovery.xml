@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:clipToPadding="false"
     android:background="@color/color_surface"
     tools:context=".ScholarshipDiscoveryActivity">
 
-    <LinearLayout
+    <!-- Header, scholarship cards and footer share this one scrolling list. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recycler_scholarship_results"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
