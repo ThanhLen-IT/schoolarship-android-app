@@ -1,224 +1,126 @@
 package com.example.myapplication;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
-import android.widget.EditText;
+import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-
-import java.util.HashMap;
-import java.util.Map;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 public class PersonalProfileActivity extends AppCompatActivity {
-    private final androidx.activity.result.ActivityResultLauncher<String> choosePhoto =
-            registerForActivityResult(
-                    new androidx.activity.result.contract.ActivityResultContracts.GetContent(),
-                    uri -> {
-                        if (uri != null) uploadPhoto(uri);
-                    });
-    private EditText[] fields;
-    private android.text.method.KeyListener[] listeners;
-    private String avatar = "";
-    private boolean editing, loading, saving;
+
+    private boolean isFollowing = false;
 
     @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_personal_profile);
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.main),
-                (view, insets) -> {
-                    androidx.core.graphics.Insets bars =
-                            insets.getInsets(
-                                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
-                                            | androidx.core.view.WindowInsetsCompat.Type.ime());
-                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                    return insets;
-                });
-        fields =
-                new EditText[] {
-                    findViewById(R.id.et_profile_name),
-                    findViewById(R.id.et_profile_university),
-                    findViewById(R.id.et_profile_major),
-                    findViewById(R.id.et_profile_bio),
-                    findViewById(R.id.et_profile_skills)
-                };
-        listeners = new android.text.method.KeyListener[fields.length];
-        for (int i = 0; i < fields.length; i++) listeners[i] = fields[i].getKeyListener();
-        findViewById(R.id.btn_profile_edit).setOnClickListener(v -> setEditing(true));
-        findViewById(R.id.btn_profile_cancel).setOnClickListener(v -> discard(false));
-        findViewById(R.id.btn_profile_back).setOnClickListener(v -> discard(true));
-        findViewById(R.id.btn_profile_save).setOnClickListener(v -> save());
-        findViewById(R.id.btn_pick_avatar).setOnClickListener(v -> editAvatar());
-        findViewById(R.id.iv_edit_avatar)
-                .setOnClickListener(
-                        v -> {
-                            if (editing && !saving) editAvatar();
-                        });
-        getOnBackPressedDispatcher()
-                .addCallback(
-                        this,
-                        new androidx.activity.OnBackPressedCallback(true) {
-                            @Override
-                            public void handleOnBackPressed() {
-                                discard(true);
-                            }
-                        });
-        showCached();
-        setEditing(false);
-        if (ApiUi.requireLogin(this)) {
-            if (state != null && state.getBoolean("draft_editing")) {
-                String[] draft = state.getStringArray("draft_fields");
-                if (draft != null && draft.length == fields.length)
-                    for (int i = 0; i < fields.length; i++) fields[i].setText(draft[i]);
-                avatar = state.getString("draft_avatar", avatar);
-                RemoteImage.show(findViewById(R.id.iv_edit_avatar), avatar);
-                setEditing(true);
-            } else load();
+
+        View rootView = findViewById(R.id.main);
+        if (rootView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
+                Insets systemBars = insets.getInsets(
+                        WindowInsetsCompat.Type.systemBars()
+                );
+
+                v.setPadding(
+                        systemBars.left,
+                        systemBars.top,
+                        systemBars.right,
+                        systemBars.bottom
+                );
+
+                return insets;
+            });
         }
-    }
 
-    private void showCached() {
-        String[] keys = {"name", "university", "major", "bio", "skills"};
-        for (int i = 0; i < keys.length; i++)
-            fields[i].setText(ProfileStore.prefs(this).getString(keys[i], ""));
-        avatar = ProfileStore.prefs(this).getString("avatar", "");
-        RemoteImage.show(findViewById(R.id.iv_edit_avatar), avatar);
-        ((TextView) findViewById(R.id.tv_profile_summary_name)).setText(fields[0].getText());
-        ((TextView) findViewById(R.id.tv_profile_summary_subtitle))
-                .setText(fields[1].getText() + " · " + fields[2].getText());
-    }
-
-    private void load() {
-        loading = true;
-        setEditing(false);
-        ApiUi.request(
-                this,
-                ApiClient.getApiService().getCurrentUser(ApiUi.bearer(this)),
-                result -> {
-                    loading = false;
-                    if (result.getData() == null) {
-                        ApiUi.error(this, "Không có dữ liệu hồ sơ.");
-                        return;
-                    }
-                    ProfileStore.save(this, result.getData());
-                    showCached();
-                    setEditing(false);
-                },
-                message -> {
-                    loading = false;
-                    setEditing(false);
-                    ApiUi.error(this, message);
-                });
-    }
-
-    private void editAvatar() {
-        new AlertDialog.Builder(this)
-                .setTitle("Cập nhật ảnh đại diện")
-                .setMessage("Ảnh được cập nhật ngay sau khi tải lên thành công.")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Chọn ảnh", (d, w) -> choosePhoto.launch("image/*"))
-                .show();
-    }
-
-    private void uploadPhoto(android.net.Uri uri) {
-        saving = true;
-        setEditing(true);
-        MobileFiles.avatar(
-                this,
-                uri,
-                url -> {
-                    saving = false;
-                    avatar = url;
-                    ProfileStore.prefs(this).edit().putString("avatar", url).apply();
-                    RemoteImage.show(findViewById(R.id.iv_edit_avatar), url);
-                    setEditing(true);
-                    ApiUi.error(this, "Đã cập nhật ảnh đại diện.");
-                },
-                message -> {
-                    saving = false;
-                    setEditing(true);
-                    ApiUi.error(this, message);
-                });
-    }
-
-    private void setEditing(boolean value) {
-        editing = value;
-        for (int i = 0; i < fields.length; i++) {
-            fields[i].setKeyListener(value && !saving ? listeners[i] : null);
-            fields[i].setFocusableInTouchMode(value && !saving);
+        // Back button
+        ImageButton btnBack = findViewById(R.id.btn_profile_back);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
         }
-        findViewById(R.id.layout_profile_actions).setVisibility(value ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_profile_edit).setVisibility(value ? View.GONE : View.VISIBLE);
-        findViewById(R.id.btn_profile_edit).setEnabled(!loading);
-        findViewById(R.id.btn_pick_avatar).setVisibility(value ? View.VISIBLE : View.GONE);
-        ((TextView) findViewById(R.id.btn_pick_avatar)).setText("Đổi ảnh đại diện");
-        findViewById(R.id.btn_profile_save).setEnabled(!saving);
-        findViewById(R.id.btn_profile_cancel).setEnabled(!saving);
-        findViewById(R.id.btn_pick_avatar).setEnabled(!saving);
+
+        // Settings button -> AccountSettingsActivity
+        ImageButton btnSettings = findViewById(R.id.btn_profile_settings);
+        if (btnSettings != null) {
+            btnSettings.setOnClickListener(v -> {
+                Intent intent = new Intent(PersonalProfileActivity.this, AccountSettingsActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        // Follow Button
+        Button btnFollow = findViewById(R.id.btn_follow_user);
+        if (btnFollow != null) {
+            btnFollow.setOnClickListener(v -> {
+                isFollowing = !isFollowing;
+                btnFollow.setText(isFollowing ? "Đang Theo dõi" : "+ Follow");
+                Toast.makeText(this, isFollowing ? "Đã theo dõi Loan Nguyễn Kim" : "Bỏ theo dõi", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        // Message Button -> MessagesActivity
+        Button btnMessage = findViewById(R.id.btn_message_user);
+        if (btnMessage != null) {
+            btnMessage.setOnClickListener(v -> {
+                Intent intent = new Intent(PersonalProfileActivity.this, MessagesActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        // Register Mentee Button -> MenteeRegistrationActivity
+        Button btnRegisterMentee = findViewById(R.id.btn_register_mentee);
+        if (btnRegisterMentee != null) {
+            btnRegisterMentee.setOnClickListener(v -> {
+                Intent intent = new Intent(PersonalProfileActivity.this, MenteeRegistrationActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        // Load saved profile data if available
+        loadSavedProfileData();
     }
 
-    private void save() {
-        if (saving || !editing || !FormValidation.required(fields[0])) return;
-        Map<String, Object> body = new HashMap<>();
-        String[] keys = {"full_name", "university", "major", "bio"};
-        for (int i = 0; i < keys.length; i++)
-            body.put(keys[i], fields[i].getText().toString().trim());
-        java.util.List<String> skills = new java.util.ArrayList<>();
-        for (String skill : fields[4].getText().toString().split(","))
-            if (!skill.trim().isEmpty()) skills.add(skill.trim());
-        body.put("skills", skills);
-        body.put("avatar_url", avatar);
-        saving = true;
-        setEditing(true);
-        ApiUi.request(
-                this,
-                ApiClient.getApiService().updateProfile(ApiUi.bearer(this), body),
-                result -> {
-                    saving = false;
-                    if (result.getData() == null) {
-                        setEditing(true);
-                        ApiUi.error(this, "Phản hồi hồ sơ không hợp lệ.");
-                        return;
-                    }
-                    ProfileStore.save(this, result.getData());
-                    showCached();
-                    setEditing(false);
-                    ApiUi.error(this, "Đã cập nhật hồ sơ trên máy chủ.");
-                },
-                message -> {
-                    saving = false;
-                    setEditing(true);
-                    ApiUi.error(this, message);
-                });
-    }
+    private void loadSavedProfileData() {
+        SharedPreferences prefs = LocalProfileStore.prefs(this);
+        String name = prefs.getString("name", "Loan Nguyễn Kim");
+        String school = prefs.getString("university", "University of Information Technology");
+        String major = prefs.getString("major", "Computer Networks and Communications");
+        String bio = prefs.getString("bio", "I am a highly adaptable and challenge-driven individual.");
+        String avatar = prefs.getString("avatar", "");
 
-    private void discard(boolean finish) {
-        if (saving) return;
-        if (editing)
-            new AlertDialog.Builder(this)
-                    .setMessage("Bỏ các thay đổi chưa lưu?")
-                    .setNegativeButton("Tiếp tục sửa", null)
-                    .setPositiveButton(
-                            "Bỏ thay đổi",
-                            (d, w) -> {
-                                showCached();
-                                setEditing(false);
-                                if (finish) finish();
-                            })
-                    .show();
-        else if (finish) finish();
-    }
+        TextView tvName = findViewById(R.id.tv_profile_name);
+        TextView tvBio = findViewById(R.id.tv_profile_bio);
+        TextView tvSchool = findViewById(R.id.tv_education_school);
+        TextView tvMajor = findViewById(R.id.tv_education_major);
+        ImageView ivAvatar = findViewById(R.id.iv_profile_avatar);
 
-    @Override
-    protected void onSaveInstanceState(Bundle state) {
-        state.putBoolean("draft_editing", editing && !saving);
-        String[] values = new String[fields.length];
-        for (int i = 0; i < fields.length; i++) values[i] = fields[i].getText().toString();
-        state.putStringArray("draft_fields", values);
-        state.putString("draft_avatar", avatar);
-        super.onSaveInstanceState(state);
+        if (tvName != null && !TextUtils.isEmpty(name)) {
+            tvName.setText(name);
+        }
+        if (tvBio != null && !TextUtils.isEmpty(bio)) {
+            tvBio.setText(bio);
+        }
+        if (tvSchool != null && !TextUtils.isEmpty(school)) {
+            tvSchool.setText(school);
+        }
+        if (tvMajor != null && !TextUtils.isEmpty(major)) {
+            tvMajor.setText(major);
+        }
+        if (ivAvatar != null && !TextUtils.isEmpty(avatar)) {
+            LocalProfileStore.showAvatar(ivAvatar, avatar);
+        }
     }
 }

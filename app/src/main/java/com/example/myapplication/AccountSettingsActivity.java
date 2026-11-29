@@ -54,14 +54,10 @@ public class AccountSettingsActivity extends AppCompatActivity {
 
         View rowEnableMentor = findViewById(R.id.row_enable_mentor_mode);
         if (rowEnableMentor != null) {
-            rowEnableMentor.setOnClickListener(
-                    v ->
-                            Toast.makeText(
-                                            this,
-                                            "Chế độ Mentor được cấp sau khi hồ sơ xét duyệt được"
-                                                    + " chấp thuận.",
-                                            Toast.LENGTH_SHORT)
-                                    .show());
+            rowEnableMentor.setOnClickListener(v -> {
+                Intent intent = new Intent(AccountSettingsActivity.this, BecomeMentorActivity.class);
+                startActivity(intent);
+            });
         }
 
         // Section 2: Hiển thị

@@ -12,12 +12,15 @@
     <LinearLayout
         android:id="@+id/layout_bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="56dp"
         android:layout_alignParentBottom="true"
-        android:background="@color/color_primary"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_bottom_nav"
         android:orientation="horizontal"
         android:gravity="center"
-        android:elevation="8dp">
+        android:elevation="12dp">
 
         <LinearLayout
             android:id="@+id/nav_home"
@@ -135,13 +138,23 @@
                     android:contentDescription="@string/back_button_desc" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:layout_marginStart="12dp"
                     android:text="@string/mentor_ranking_title"
                     android:textColor="@color/color_text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/iv_top_logo"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:adjustViewBounds="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/logo"
+                    android:contentDescription="@string/app_logo_desc" />
             </LinearLayout>
 
             <!-- Selected scholarship heading -->
@@ -153,6 +166,8 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginTop="10dp"
                 android:background="@null"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:hint="@string/choose_scholarship"
                 android:minHeight="48dp"
                 android:text="@string/default_scholarship_ranking_name"
@@ -162,9 +177,7 @@
                 android:textStyle="bold"
                 android:autofillHints="" />
 
-<TextView android:id="@+id/tv_ranking_demo" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="Chọn học bổng, sau đó chạm vào Mentor để xem hồ sơ." android:textColor="@color/color_text_hint" />
-<Button android:id="@+id/btn_more_ranking" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tải thêm Mentor" android:visibility="gone" />
-<TextView android:id="@+id/tv_ranking_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="@string/ranking_choose_first" android:textColor="@color/color_text_hint" />
+            <TextView android:id="@+id/tv_ranking_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="@string/ranking_choose_first" android:textColor="@color/color_text_hint" />
             <!-- Filters Section -->
             <LinearLayout
                 android:layout_width="match_parent"

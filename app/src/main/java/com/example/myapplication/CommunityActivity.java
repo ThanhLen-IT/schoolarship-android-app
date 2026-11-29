@@ -127,38 +127,35 @@ public class CommunityActivity extends AppCompatActivity {
         loadPosts(1);
     }
 
-    private void loadPosts(int requested) {
-        if (feedCall != null) feedCall.cancel();
-        loading = true;
-        feedCall =
-                ApiUi.request(
-                        this,
-                        ApiClient.getApiService()
-                                .getPosts(
-                                        serverQuery.isEmpty() ? null : serverQuery, requested, 20),
-                        result -> {
-                            loading = false;
-                            page = requested;
-                            pages =
-                                    result.getTotalPages() == null
-                                            ? requested
-                                            : result.getTotalPages();
-                            if (requested == 1) allPosts.clear();
-                            if (result.getData() != null) allPosts.addAll(result.getData());
-                            filterPosts("");
-                            if (allPosts.isEmpty()) ApiUi.error(this, "Chưa có bài viết phù hợp.");
-                        },
-                        message -> {
-                            loading = false;
-                            ApiUi.error(this, message + " Giữ tab Cộng đồng để thử lại.");
-                        });
-    }
+        allPosts.add(new CommunityPost(
+                "1",
+                "Minh An",
+                R.drawable.avata_nam,
+                "2 giờ trước",
+                true,
+                getString(R.string.sample_post_content_a),
+                R.drawable.pic1,
+                188,
+                342,
+                718,
+                false,
+                false
+        ));
 
-    @Override
-    protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
-        if (feedCall != null) feedCall.cancel();
-        super.onDestroy();
+        allPosts.add(new CommunityPost(
+                "2",
+                "Hà Linh",
+                R.drawable.avata_nu,
+                "5 giờ trước",
+                true,
+                getString(R.string.sample_post_content_b),
+                R.drawable.pic4,
+                245,
+                180,
+                512,
+                true,
+                true
+        ));
     }
 
     private void filterPosts(String query) {
