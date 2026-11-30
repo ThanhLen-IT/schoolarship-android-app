@@ -29,7 +29,7 @@ public class ApiContractTest {
         Scholarship item =
                 gson.fromJson(
                         "{\"id\":73,\"title\":\"Test\",\"study_levels\":[\"bachelor\",\"master\"],\"majors\":[\"CNTT\"],\"type\":\"Toàn"
-                            + " phần\",\"deadline\":\"2027-01-31T00:00:00.000Z\",\"application_link\":\"https://example.com/apply\",\"content_html\":\"<p>Real"
+                            + " phần\",\"deadline\":\"2027-01-31T00:00:00.000Z\",\"official_url\":\"https://example.com/scholarships/test\",\"content_html\":\"<p>Real"
                             + " content</p>\"}",
                         Scholarship.class);
         assertEquals("73", item.getId());
@@ -37,7 +37,7 @@ public class ApiContractTest {
         assertEquals("CNTT", item.getFieldOfStudy());
         assertEquals("Toàn phần", item.getFundingType());
         assertEquals("31/01/2027", item.getDeadlineStr());
-        assertEquals("https://example.com/apply", item.getApplicationLink());
+        assertEquals("https://example.com/scholarships/test", item.getOfficialUrl());
         assertTrue(item.getContentHtml().contains("Real content"));
     }
 
@@ -51,6 +51,7 @@ public class ApiContractTest {
         assertEquals("", item.getFieldOfStudy());
         assertNull(item.getDeadlineDate());
         assertEquals("Chưa công bố", item.getDeadlineStr());
+        assertEquals("", item.getOfficialUrl());
     }
 
     @Test

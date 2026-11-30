@@ -43,7 +43,7 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                                                     Intent.EXTRA_TEXT,
                                                     scholarship.getTitle()
                                                             + "\n"
-                                                            + scholarship.getApplicationLink());
+                                                            + scholarship.getOfficialUrl());
                             startActivity(Intent.createChooser(share, "Chia sẻ học bổng"));
                         });
         findViewById(R.id.btn_detail_find_mentor)
@@ -60,10 +60,10 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                                                     scholarship.getTitle()));
                         });
         Button apply = findViewById(R.id.btn_apply_now);
-        apply.setText("Mở trang ứng tuyển");
+        apply.setText(R.string.official_scholarship_button);
         apply.setOnClickListener(
                 v -> {
-                    if (scholarship != null) ApiUi.openUrl(this, scholarship.getApplicationLink());
+                    if (scholarship != null) ApiUi.openUrl(this, scholarship.getOfficialUrl());
                 });
         Button save = findViewById(R.id.btn_download_form);
         save.setText("Lưu học bổng");

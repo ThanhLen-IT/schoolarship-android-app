@@ -156,7 +156,7 @@
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_welcome_button_primary"
                 app:backgroundTint="@null"
-                android:text="@string/apply_now_button"
+                android:text="@string/official_scholarship_button"
                 android:textColor="@android:color/white"
                 android:textSize="13sp"
                 android:textStyle="bold"
