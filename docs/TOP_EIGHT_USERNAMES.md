@@ -1,6 +1,6 @@
 # Top 8 mentor, username và nhắc tên
 
-Backend cần code cùng tính năng và migration `20261201_post_mentions.sql`; không cần tạo lại database. Xem tài liệu cùng tên trong repo backend.
+Backend cần PR #23 và bản tích hợp/sửa lỗi #22 cùng migration 20261201_post_mentions.sql; không cần tạo lại database. Nhánh này đã chứa Android PR #13 (official_url), nên chỉ cần merge PR #14 vào develop.
 
 - Ranking mỗi học bổng gọi API với `limit=8`. Backend giới hạn toàn bộ leaderboard còn 8 người có điểm trước khi phân trang; không bổ sung người chưa đủ dữ liệu.
 - Hồ sơ → thông tin cá nhân → Chỉnh sửa username. Nhập `@len123` hoặc `len123`; hiển thị chữ thường, 3–30 chữ cái ASCII/số/gạch dưới. Lỗi trùng username hiển thị ngay trong hộp thoại và cho nhập lại.
@@ -13,12 +13,23 @@ Backend cần code cùng tính năng và migration `20261201_post_mentions.sql`;
 
 Đã khôi phục XML discovery theo ConcatAdapter/header/footer hiện có (XML cũ đóng thẻ sai và lặp RecyclerView). Đã sửa phần merge chưa hoàn tất trong SignUpActivity và CommunityActivity, và thay LocalProfileStore không tồn tại bằng ProfileStore/RemoteImage đang dùng trong dự án.
 
+## Sửa lỗi tích hợp
+
+- Tích hợp official_url từ PR #13 và giữ đầy đủ UI username từ PR #14.
+- Khôi phục danh sách hội thoại từ API, bỏ các đoạn dữ liệu mẫu không còn biến/hàm tương ứng trong MessagesActivity.
+- Bổ sung ID nút tải thêm ranking đang được Activity tham chiếu.
+- Xóa các hàng quản lý Mentee bị lặp ID trong layout hồ sơ, giữ một hàng với luồng phân quyền hiện tại.
+- Dùng hằng LinearLayout.VERTICAL thay số nguyên để lint kiểm tra đúng.
+- Thêm UsernameUiTest với MockWebServer/luồng callback Android: đăng nhập bằng handle, lỗi trùng rồi sửa thành công, liên kết nhắc tên theo ID, tìm người và mở đúng hội thoại.
+
 ## Kiểm tra
 
-Kiểm tra cú pháp Java/XML và logic chuẩn hóa username bằng JVM độc lập. `UsernameFeatureTest` bổ sung kiểm tra dữ liệu username/ranking/mentions (Gson). Chạy đầy đủ trên máy có Android SDK:
+Đã chạy thành công trên JDK 25, Android SDK 37.0 và Build Tools 36.0.0:
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug
+./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-Môi trường thực hiện chưa có SDK/Gradle cache và không tải được Gradle distribution, nên chưa xác nhận build APK hoặc chạy các test Gradle. Không gọi API EC2 thật trong các kiểm tra.
+26/26 test qua (gồm Robolectric UI), APK debug được tạo và lint không còn error/fatal. GitHub Actions tự chạy các lệnh này trên PR vào develop; APK debug và báo cáo được lưu trong artifact android-debug-and-reports 14 ngày. Các test dùng API mô phỏng, không gọi EC2 thật.
+
+Trên Windows dùng gradlew.bat thay ./gradlew.

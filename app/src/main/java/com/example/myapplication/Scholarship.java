@@ -24,8 +24,8 @@ public class Scholarship implements Serializable {
     @SerializedName("study_levels")
     private List<String> studyLevels;
 
-    @SerializedName("application_link")
-    private String applicationLink;
+    @SerializedName("official_url")
+    private String officialUrl;
 
     @SerializedName("image_url")
     private String imageUrl;
@@ -120,8 +120,8 @@ public class Scholarship implements Serializable {
         return date(updatedAt == null ? createdAt : updatedAt);
     }
 
-    public String getApplicationLink() {
-        return text(applicationLink);
+    public String getOfficialUrl() {
+        return text(officialUrl);
     }
 
     public String getImageUrl() {

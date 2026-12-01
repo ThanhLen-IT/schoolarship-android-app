@@ -17,7 +17,7 @@ final class MobileScreen {
     MobileScreen(Activity owner, String title) {
         this.owner = owner;
         root = new LinearLayout(owner);
-        root.setOrientation(1);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
         root.setBackgroundColor(ContextCompat.getColor(owner, R.color.color_background));
         root.setPadding(dp(16), 0, dp(16), 0);
         toolbar = new LinearLayout(owner);
@@ -32,10 +32,10 @@ final class MobileScreen {
         scroll = new ScrollView(owner);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         rows = new LinearLayout(owner);
-        rows.setOrientation(1);
+        rows.setOrientation(android.widget.LinearLayout.VERTICAL);
         scroll.addView(rows);
         footer = new LinearLayout(owner);
-        footer.setOrientation(1);
+        footer.setOrientation(android.widget.LinearLayout.VERTICAL);
         root.addView(footer);
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
                 root,
@@ -77,7 +77,7 @@ final class MobileScreen {
         rows.addView(card, lp);
         LinearLayout box = new LinearLayout(owner);
         box.setPadding(dp(16), dp(12), dp(16), dp(12));
-        box.setOrientation(1);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
         card.addView(box);
         return box;
     }
