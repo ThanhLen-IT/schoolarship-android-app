@@ -11,13 +11,15 @@ final class ProfileStore {
     }
 
     static String name(Context context) {
-        return prefs(context).getString("name", new TokenManager(context).getUserName());
+        return UsernameText.name(prefs(context).getString("name", new TokenManager(context).getUserName()),
+                prefs(context).getString("username", ""));
     }
 
     static void save(Context context, UserProfile profile) {
         prefs(context)
                 .edit()
                 .putString("name", text(profile.getFullName()))
+                .putString("username", text(profile.getUsername()))
                 .putString("university", text(profile.getUniversity()))
                 .putString("major", text(profile.getMajor()))
                 .putString("bio", text(profile.getBio()))

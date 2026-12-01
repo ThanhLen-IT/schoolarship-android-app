@@ -20,6 +20,16 @@ public class TextComposerActivity extends AppCompatActivity {
     public static final String EXTRA_DRAFT_TEXT = "extra_draft_text";
 
     private EditText etComposerText;
+    private final androidx.activity.result.ActivityResultLauncher<Intent> mentionPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null || etComposerText == null) return;
+                String username = result.getData().getStringExtra("username");
+                if (!UsernameText.valid(username)) return;
+                int start = Math.max(0, etComposerText.getSelectionStart());
+                int end = Math.max(start, etComposerText.getSelectionEnd());
+                String prefix = start > 0 && !Character.isWhitespace(etComposerText.getText().charAt(start - 1)) ? " " : "";
+                etComposerText.getText().replace(start, end, prefix + UsernameText.display(username) + " ");
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +58,8 @@ public class TextComposerActivity extends AppCompatActivity {
 
         etComposerText = findViewById(R.id.et_composer_text);
         TextView btnDone = findViewById(R.id.btn_composer_done);
+        findViewById(R.id.btn_composer_mention).setOnClickListener(v ->
+                mentionPicker.launch(new Intent(this, UserDirectoryActivity.class).putExtra("select_username", true)));
 
         // Restore initial draft text if passed
         String initialText = getIntent().getStringExtra(EXTRA_DRAFT_TEXT);

@@ -18,6 +18,11 @@ public class CommunityPost implements Serializable {
     private String authorRole;
 
     private String title;
+    private String author_username;
+    private java.util.List<PostMention> mentions;
+    public String getTitle() { return title == null ? "" : title; }
+    public String getRawContent() { return content == null ? "" : content; }
+    public java.util.List<PostMention> getMentions() { return mentions; }
     private int avatarResId;
 
     @com.google.gson.annotations.SerializedName("created_at")
@@ -77,7 +82,7 @@ public class CommunityPost implements Serializable {
     }
 
     public String getAuthorName() {
-        return authorName == null ? "" : authorName;
+        return UsernameText.name(authorName, author_username);
     }
 
     public int getAvatarResId() {
@@ -93,7 +98,7 @@ public class CommunityPost implements Serializable {
     }
 
     public String getContent() {
-        return (title == null ? "" : title + "\n\n") + (content == null ? "" : content);
+        return (getTitle().isEmpty() ? "" : getTitle() + "\n\n") + getRawContent();
     }
 
     public int getMediaImageResId() {

@@ -254,7 +254,7 @@ public class MentorRankingActivity extends AppCompatActivity {
         rankingCall =
                 ApiUi.request(
                         this,
-                        ApiClient.getApiService().getMentorRanking(scholarshipId, page, 20),
+                        ApiClient.getApiService().getMentorRanking(scholarshipId, page, 8),
                         result -> {
                             loadingRanking = false;
                             rankingPage = page;

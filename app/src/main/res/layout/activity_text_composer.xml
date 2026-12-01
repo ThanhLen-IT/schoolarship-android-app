@@ -49,6 +49,10 @@
             android:background="@color/color_border" />
     </RelativeLayout>
 
+    <Button android:id="@+id/btn_composer_mention"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Nhắc tên @username" />
+
     <!-- Multiline Text Input Area -->
     <EditText
         android:id="@+id/et_composer_text"

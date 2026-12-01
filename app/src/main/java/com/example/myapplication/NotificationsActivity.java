@@ -78,6 +78,8 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                         startActivity(
                                 new Intent(this, ChatDetailActivity.class)
                                         .putExtra("conversation_id", n.reference_id));
+                    else if ("post_mention".equals(n.type))
+                        startActivity(new Intent(this, PostDetailActivity.class).putExtra("post_id", n.reference_id));
                     else if ("verification".equals(n.type))
                         startActivity(
                                 new Intent(this, VerificationStatusActivity.class)
