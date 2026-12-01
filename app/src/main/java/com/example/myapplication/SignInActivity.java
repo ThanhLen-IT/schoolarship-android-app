@@ -96,7 +96,7 @@ public class SignInActivity extends AppCompatActivity {
         EditText etEmail = findViewById(R.id.et_email);
         EditText etPassword = findViewById(R.id.et_password);
 
-        if (!FormValidation.email(etEmail) || !FormValidation.password(etPassword)) {
+        if (!FormValidation.identifier(etEmail) || !FormValidation.password(etPassword)) {
             return;
         }
 

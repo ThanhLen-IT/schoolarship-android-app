@@ -67,6 +67,12 @@ public class CommunityActivity extends AppCompatActivity {
                     });
         }
 
+        android.view.ViewGroup writeParent = findViewById(R.id.layout_top_section);
+        android.widget.Button peopleButton = new android.widget.Button(this);
+        peopleButton.setText("Tìm người dùng bằng @username");
+        peopleButton.setOnClickListener(v -> startActivity(new Intent(this, UserDirectoryActivity.class)));
+        writeParent.addView(peopleButton);
+
         // Search Bar
         EditText etSearch = findViewById(R.id.et_community_search);
 
@@ -127,35 +133,24 @@ public class CommunityActivity extends AppCompatActivity {
         loadPosts(1);
     }
 
-        allPosts.add(new CommunityPost(
-                "1",
-                "Minh An",
-                R.drawable.avata_nam,
-                "2 giờ trước",
-                true,
-                getString(R.string.sample_post_content_a),
-                R.drawable.pic1,
-                188,
-                342,
-                718,
-                false,
-                false
-        ));
+    private void loadPosts(int requestedPage) {
+        if (feedCall != null) feedCall.cancel();
+        loading = true;
+        feedCall = ApiUi.request(this,
+                ApiClient.getApiService().getPosts(serverQuery, requestedPage, 10), result -> {
+                    loading = false;
+                    page = requestedPage;
+                    pages = result.getTotalPages() == null ? requestedPage : result.getTotalPages();
+                    if (requestedPage == 1) allPosts.clear();
+                    if (result.getData() != null) allPosts.addAll(result.getData());
+                    filterPosts("");
+                }, message -> { loading = false; ApiUi.error(this, message); });
+    }
 
-        allPosts.add(new CommunityPost(
-                "2",
-                "Hà Linh",
-                R.drawable.avata_nu,
-                "5 giờ trước",
-                true,
-                getString(R.string.sample_post_content_b),
-                R.drawable.pic4,
-                245,
-                180,
-                512,
-                true,
-                true
-        ));
+    @Override protected void onDestroy() {
+        handler.removeCallbacks(searchTask);
+        if (feedCall != null) feedCall.cancel();
+        super.onDestroy();
     }
 
     private void filterPosts(String query) {

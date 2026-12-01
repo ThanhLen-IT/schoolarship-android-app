@@ -7,7 +7,7 @@ public abstract class UnavailableActivity extends androidx.appcompat.app.AppComp
     protected void onCreate(android.os.Bundle state) {
         super.onCreate(state);
         android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
-        panel.setOrientation(1);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
         panel.setPadding(32, 64, 32, 32);
         android.widget.TextView message = new android.widget.TextView(this);
         message.setTextSize(18);

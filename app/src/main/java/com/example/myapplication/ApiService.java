@@ -32,6 +32,16 @@ public interface ApiService {
     @GET("api/auth/me")
     Call<ApiResponse<UserProfile>> getCurrentUser(@Header("Authorization") String bearerToken);
 
+    @GET("api/users/search")
+    Call<ApiResponse<List<UserProfile>>> searchUsers(@Header("Authorization") String token,
+            @Query("q") String query, @Query("page") int page, @Query("limit") int limit);
+
+    @GET("api/users/{id}/public")
+    Call<ApiResponse<UserProfile>> publicUser(@Header("Authorization") String token, @Path("id") String id);
+
+    @GET("api/posts/{id}")
+    Call<ApiResponse<CommunityPost>> getPost(@Path("id") String id);
+
     @PUT("api/users/profile")
     Call<ApiResponse<UserProfile>> updateProfile(
             @Header("Authorization") String bearerToken,

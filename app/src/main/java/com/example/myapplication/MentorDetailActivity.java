@@ -64,7 +64,7 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
                     android.widget.ImageView image = new ImageView(this);
                     card.addView(image, new android.widget.LinearLayout.LayoutParams(160, 160));
                     RemoteImage.show(image, m.getAvatarUrl());
-                    ui.text(card, m.getFullName(), 22);
+                    ui.text(card, UsernameText.name(m.getFullName(), m.getUsername()), 22);
                     ui.text(card, m.getUniversity(), 16);
                     ui.text(card, m.getBio(), 16);
                     ui.text(

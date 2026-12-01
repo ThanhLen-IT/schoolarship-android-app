@@ -463,47 +463,6 @@
                     android:layout_height="1dp"
                     android:background="@color/color_border" />
 
-                <!-- Row 1B: Quản lý Mentee (Visibile ONLY for Verified Mentor) -->
-                <LinearLayout
-                    android:id="@+id/menu_manage_mentee"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_nav_metor_ranking"
-                        android:contentDescription="@string/menu_manage_mentee" />
-
-                    <TextView
-                        android:id="@+id/tv_menu_manage_mentee_label"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/menu_manage_mentee"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="13sp" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:contentDescription="@string/menu_manage_mentee" />
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/divider_manage_mentee"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/color_border"
-                    android:visibility="gone" />
-
                 <!-- Row 4: Account Settings -->
                 <LinearLayout
                     android:id="@+id/menu_account_settings"
@@ -540,47 +499,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="@color/color_border" />
-
-                <!-- Row 1B: Quản lý Mentee (Visibile ONLY for Verified Mentor) -->
-                <LinearLayout
-                    android:id="@+id/menu_manage_mentee"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_nav_metor_ranking"
-                        android:contentDescription="@string/menu_manage_mentee" />
-
-                    <TextView
-                        android:id="@+id/tv_menu_manage_mentee_label"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/menu_manage_mentee"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="13sp" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:contentDescription="@string/menu_manage_mentee" />
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/divider_manage_mentee"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/color_border"
-                    android:visibility="gone" />
 
                 <!-- Row 5: Help Center -->
                 <LinearLayout

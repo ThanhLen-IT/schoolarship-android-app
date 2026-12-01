@@ -119,9 +119,6 @@ public class SignUpActivity extends AppCompatActivity {
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString();
 
-        // Generate username from email prefix
-        String username = email.contains("@") ? email.split("@")[0] : email;
-
         String university = "";
         String major = "";
 
@@ -153,35 +150,11 @@ public class SignUpActivity extends AppCompatActivity {
                             new Intent(this, RegistrationSuccessActivity.class)
                                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
                     finish();
-<<<<<<< Updated upstream
                 },
                 message -> {
                     submit.setEnabled(true);
                     ApiUi.error(this, message);
                 });
-=======
-                } else {
-                    String errorMsg = "Đăng ký không thành công. Kiểm tra lại thông tin!";
-                    try {
-                        if (response.errorBody() != null) {
-                            String errString = response.errorBody().string();
-                            org.json.JSONObject jsonObj = new org.json.JSONObject(errString);
-                            if (jsonObj.has("message")) {
-                                errorMsg = jsonObj.getString("message");
-                            } else {
-                                errorMsg = errString;
-                            }
-                        }
-                    } catch (Exception ignored) {}
-                    Toast.makeText(SignUpActivity.this, errorMsg, Toast.LENGTH_LONG).show();
-                }
-            }
 
-            @Override
-            public void onFailure(Call<ApiResponse<AuthData>> call, Throwable t) {
-                Toast.makeText(SignUpActivity.this, "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
->>>>>>> Stashed changes
     }
 }

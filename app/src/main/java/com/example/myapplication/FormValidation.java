@@ -11,6 +11,12 @@ final class FormValidation {
                 field, !field.getText().toString().trim().isEmpty(), "Vui lòng nhập thông tin này");
     }
 
+    static boolean identifier(EditText field) {
+        String value = field.getText().toString().trim();
+        return check(field, Patterns.EMAIL_ADDRESS.matcher(value).matches() || UsernameText.valid(value),
+                "Nhập email hoặc username dạng @len123");
+    }
+
     static boolean email(EditText field) {
         return check(
                 field,

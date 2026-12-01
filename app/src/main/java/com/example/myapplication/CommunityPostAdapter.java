@@ -51,7 +51,7 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
         RemoteImage.show(holder.ivAvatar, post.getAvatarUrl());
         holder.tvAuthorName.setText(post.getAuthorName());
         holder.tvPostTime.setText(post.getTimeAgo());
-        holder.tvContent.setText(post.getContent());
+        MentionText.bind(holder.tvContent, post);
 
         if (post.isVerified()) {
             holder.ivVerificationBadge.setVisibility(View.VISIBLE);

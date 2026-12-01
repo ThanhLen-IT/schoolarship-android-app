@@ -14,6 +14,7 @@ public class MentorRankingItem implements Serializable {
     }
 
     private Integer rank;
+    private String username;
 
     @SerializedName("full_name")
     private String mentorName;
@@ -38,7 +39,7 @@ public class MentorRankingItem implements Serializable {
     }
 
     public String getMentorName() {
-        return mentorName == null ? "" : mentorName;
+        return UsernameText.name(mentorName, username);
     }
 
     private String percent(Double value) {

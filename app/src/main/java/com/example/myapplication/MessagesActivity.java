@@ -18,70 +18,35 @@ public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
         ui.button(ui.footer, "Làm mới", () -> load(1));
     }
 
-    private void loadContacts() {
-        contactList = new ArrayList<>();
-        // Thanh phía trên: Chỉ hiển thị những người đang hoạt động (Online)
-        contactList.add(new ContactAvatarItem("1", "Tâm Anh", R.drawable.avata_nam, true));
-        contactList.add(new ContactAvatarItem("2", "DABI's", R.drawable.avata_nu, true));
-        contactList.add(new ContactAvatarItem("4", "Lên", R.drawable.avata_nu, true));
+    private retrofit2.Call<ApiResponse<List<MobileData.Conversation>>> request;
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (ApiUi.requireLogin(this)) load(1);
     }
 
-    private void loadConversations() {
-        conversationList = new ArrayList<>();
-        conversationList.add(new ConversationItem(
-                "1",
-                "Tâm Anh",
-                "Bạn: Chúc em thành công.",
-                "10:58",
-                R.drawable.avata_nam,
-                false,
-                true
-        ));
-        conversationList.add(new ConversationItem(
-                "2",
-                "DABI's",
-                "DABI's đã gửi một file đính kèm.",
-                "10:28",
-                R.drawable.avata_nu,
-                false,
-                true
-        ));
-        conversationList.add(new ConversationItem(
-                "3",
-                "Kim Ngân",
-                "2 tin nhắn mới",
-                "09:14",
-                R.drawable.avata_nam,
-                true,
-                false
-        ));
-        conversationList.add(new ConversationItem(
-                "4",
-                "Lên",
-                "526 tin nhắn mới",
-                "T.5",
-                R.drawable.avata_nu,
-                true,
-                true
-        ));
-        conversationList.add(new ConversationItem(
-                "5",
-                "Thu Trâm",
-                "Đã bày tỏ cảm xúc ❤️ về tin nhắn của...",
-                "T.5",
-                R.drawable.avata_nam,
-                false,
-                false
-        ));
-        conversationList.add(new ConversationItem(
-                "6",
-                "Thu Vo",
-                "Ok bé",
-                "T.4",
-                R.drawable.avata_nu,
-                false,
-                false
-        ));
+    private void load(int requestedPage) {
+        if (loading) return;
+        loading = true;
+        ui.loading();
+        request = ApiUi.request(this,
+                ApiClient.getApiService().conversations(ApiUi.bearer(this), requestedPage, 20),
+                result -> {
+                    loading = false;
+                    page = requestedPage;
+                    pages = result.getTotalPages() == null ? page : result.getTotalPages();
+                    if (requestedPage == 1) items.clear();
+                    if (result.getData() != null) items.addAll(result.getData());
+                    render();
+                }, message -> {
+                    loading = false;
+                    ui.failed(message, () -> load(requestedPage));
+                });
+    }
+
+    @Override protected void onDestroy() {
+        if (request != null) request.cancel();
+        super.onDestroy();
     }
 
     private void render() {
