@@ -20,6 +20,25 @@ public class Scholarship implements Serializable {
             requirements,
             benefits;
     private List<String> majors;
+    private Boolean is_expired;
+
+    static String todayInVietnam() {
+        SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        day.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        return day.format(new Date());
+    }
+
+    public boolean isExpired() {
+        if (is_expired != null) return is_expired;
+        if (deadline == null || deadline.length() < 10) return false;
+        return getDeadlineDate() != null
+                && deadline.substring(0, 10).compareTo(todayInVietnam()) < 0;
+    }
+
+    public String getDeadlineLabel() {
+        if (getDeadlineDate() == null) return "Chưa công bố hạn nộp";
+        return (isExpired() ? "Đã hết hạn · " : "Còn hạn · ") + getDeadlineStr();
+    }
 
     @SerializedName("study_levels")
     private List<String> studyLevels;

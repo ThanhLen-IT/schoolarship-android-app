@@ -84,6 +84,11 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                                 ApiUi.error(this, message);
                             });
                 });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         load();
     }
 
@@ -93,6 +98,8 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
             finish();
             return;
         }
+        if (activeCall != null) activeCall.cancel();
+        scholarship = null;
         ((TextView) findViewById(R.id.tv_scholarship_detail_title)).setText("Đang tải…");
         ((TextView) findViewById(R.id.tv_scholarship_description)).setText("");
         ((TextView) findViewById(R.id.chip_category)).setText("");
@@ -115,7 +122,12 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                             ((TextView) findViewById(R.id.chip_funding))
                                     .setText(scholarship.getFundingType());
                             ((TextView) findViewById(R.id.chip_deadline))
-                                    .setText(scholarship.getDeadlineStr());
+                                    .setText(scholarship.getDeadlineLabel());
+                            ((TextView) findViewById(R.id.btn_detail_find_mentor))
+                                    .setText(
+                                            scholarship.isExpired()
+                                                    ? "Xem xếp hạng mentor"
+                                                    : "Tìm mentor");
                             RemoteImage.show(
                                     findViewById(R.id.iv_scholarship_hero),
                                     scholarship.getImageUrl());

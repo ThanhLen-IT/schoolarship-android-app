@@ -42,7 +42,7 @@ public class ScholarshipResultAdapter
         holder.tvName.setText(scholarship.getTitle());
         holder.tvCategory.setText(
                 scholarship.getDegreeLevel() + " · " + scholarship.getFieldOfStudy());
-        holder.tvDeadline.setText("Hạn: " + scholarship.getDeadlineStr());
+        holder.tvDeadline.setText("Hạn: " + scholarship.getDeadlineLabel());
 
         RemoteImage.show(holder.ivLogo, scholarship.getImageUrl());
         holder.btnFollow.setText(remove == null ? "Lưu" : "Bỏ lưu");

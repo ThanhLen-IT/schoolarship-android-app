@@ -23,6 +23,17 @@ import java.util.Arrays;
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
+    private String lastCalendarDay = Scholarship.todayInVietnam();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String day = Scholarship.todayInVietnam();
+        if (!day.equals(lastCalendarDay)) {
+            lastCalendarDay = day;
+            loadScholarships();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,6 +112,8 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void loadScholarships() {
+        findViewById(R.id.card_scholarship_1).setVisibility(View.GONE);
+        findViewById(R.id.card_scholarship_2).setVisibility(View.GONE);
         ApiUi.request(
                 this,
                 ApiClient.getApiService()
@@ -110,16 +123,11 @@ public class HomeActivity extends AppCompatActivity {
                     List<Scholarship> items = result.getData();
                     TextView heading = findViewById(R.id.tv_view_all_scholarships);
                     heading.setText(
-                            items == null || items.isEmpty()
-                                    ? "Chưa có học bổng · Tải lại"
-                                    : "Xem tất cả");
+                            items == null || items.isEmpty() ? "Tìm học bổng" : "Xem tất cả");
                     heading.setOnClickListener(
-                            v -> {
-                                if (items == null || items.isEmpty()) loadScholarships();
-                                else
+                            v ->
                                     startActivity(
-                                            new Intent(this, ScholarshipDiscoveryActivity.class));
-                            });
+                                            new Intent(this, ScholarshipDiscoveryActivity.class)));
                     if (items != null && !items.isEmpty())
                         bindScholarshipCard(
                                 R.id.card_scholarship_1,
@@ -172,7 +180,8 @@ public class HomeActivity extends AppCompatActivity {
         ((TextView) findViewById(deadlineId))
                 .setText(
                         getString(
-                                R.string.scholarship_deadline_value, scholarship.getDeadlineStr()));
+                                R.string.scholarship_deadline_value,
+                                scholarship.getDeadlineLabel()));
         ((TextView) findViewById(metaId))
                 .setText(scholarship.getCountry() + " · " + scholarship.getDegreeLevel());
         findViewById(imageId).setContentDescription(scholarship.getTitle());
