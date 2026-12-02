@@ -72,18 +72,22 @@ public class ProfileActivity extends AppCompatActivity {
         // Menu click listeners
         View menuRoleAction = findViewById(R.id.menu_role_action);
         if (menuRoleAction != null) {
-            menuRoleAction.setOnClickListener(v -> {
-                Intent intent = new Intent(ProfileActivity.this, BecomeMentorActivity.class);
-                startActivity(intent);
-            });
+            menuRoleAction.setOnClickListener(
+                    v -> {
+                        Intent intent =
+                                new Intent(ProfileActivity.this, BecomeMentorActivity.class);
+                        startActivity(intent);
+                    });
         }
 
         View menuManageMentee = findViewById(R.id.menu_manage_mentee);
         if (menuManageMentee != null) {
-            menuManageMentee.setOnClickListener(v -> {
-                Intent intent = new Intent(ProfileActivity.this, MenteeManagementActivity.class);
-                startActivity(intent);
-            });
+            menuManageMentee.setOnClickListener(
+                    v -> {
+                        Intent intent =
+                                new Intent(ProfileActivity.this, MenteeManagementActivity.class);
+                        startActivity(intent);
+                    });
         }
 
         View menuMyApps = findViewById(R.id.menu_my_applications);
@@ -125,6 +129,8 @@ public class ProfileActivity extends AppCompatActivity {
                     });
         }
 
+        cardMentorRanking.setOnClickListener(
+                v -> startActivity(new Intent(this, MentorRankingActivity.class)));
         // Setup Bottom Navigation
         setupBottomNavigation();
     }

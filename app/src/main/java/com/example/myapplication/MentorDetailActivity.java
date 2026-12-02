@@ -36,7 +36,7 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
         mentor = getIntent().getStringExtra("mentor_id");
         scholarship = getIntent().getStringExtra("scholarship_id");
         ui = new MobileScreen(this, "Hồ sơ Mentor");
-        if (mentor == null || scholarship == null) {
+        if (mentor == null || mentor.isEmpty() || scholarship == null || scholarship.isEmpty()) {
             finish();
             return;
         }
@@ -52,7 +52,7 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
         ui.loading();
         ApiUi.request(
                 this,
-                ApiClient.getApiService().mentor(mentor),
+                ApiClient.getApiService().mentor(mentor, scholarship),
                 r -> {
                     ui.rows.removeAllViews();
                     if (r.getData() == null || r.getData().mentor == null) {
@@ -126,6 +126,7 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
                                 ApiUi.error(
                                         this,
                                         "Đã gửi hồ sơ. Bạn có thể theo dõi ở Hồ sơ mentoring.");
+                                finish();
                                 startActivity(
                                         new android.content.Intent(
                                                 this, MyApplicationsActivity.class));

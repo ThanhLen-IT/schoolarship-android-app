@@ -246,7 +246,7 @@
                         android:id="@+id/tv_mentor_ranking_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="#108 / 120 Mentor"
+                        android:text="Chọn học bổng để xem Top 8"
                         android:textColor="@color/color_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -267,7 +267,7 @@
                         android:layout_weight="1"
                         android:progress="85"
                         android:max="100"
-                        android:progressTint="@color/color_primary" />
+                        android:progressTint="@color/color_primary"  android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/tv_mentor_xp_value"
@@ -277,7 +277,7 @@
                         android:text="@string/mentor_xp_progress"
                         android:textColor="@color/color_text_primary"
                         android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"  android:visibility="gone" />
                 </LinearLayout>
 
                 <TextView
@@ -287,7 +287,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/mentor_xp_next_goal"
                     android:textColor="@color/color_text_hint"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"  android:visibility="gone" />
             </LinearLayout>
 
             <!-- 4. Personal Utilities Section -->

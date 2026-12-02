@@ -10,7 +10,12 @@ public class ApplicationData {
             created_at,
             status,
             introduction,
-            viewer_role;
+            viewer_role,
+            scholarship_outcome,
+            outcome_submission_id,
+            outcome_submission_status,
+            submitted_outcome,
+            outcome_review_note;
 
     public String label() {
         if (status == null) return "Chưa rõ";

@@ -88,7 +88,7 @@
                     android:background="@drawable/bg_welcome_button_secondary"
                     android:padding="3dp"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/avata_nu"
+                    android:src="@drawable/ic_profile_placeholder"
                     android:contentDescription="@string/profile_title" />
             </RelativeLayout>
 
@@ -111,7 +111,7 @@
                         android:id="@+id/tv_profile_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Loan Nguyễn Kim"
+                        android:text="Chưa cập nhật họ tên"
                         android:textColor="@color/color_text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -121,6 +121,8 @@
                         android:layout_height="16dp"
                         android:layout_marginStart="4dp"
                         android:src="@drawable/ic_successmark"
+                        android:id="@+id/iv_profile_verified"
+                        android:visibility="gone"
                         android:contentDescription="@string/mentor_verified_badge" />
 
                     <View
@@ -129,7 +131,7 @@
                         android:layout_weight="1" />
 
                     <!-- Rating & Reviews -->
-                    <LinearLayout
+                    <LinearLayout android:visibility="gone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="end"
@@ -173,12 +175,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="2dp"
-                    android:text="@string/profile_student_status_default"
+                    android:text="Chưa có username"
                     android:textColor="#334155"
                     android:textSize="12sp" />
 
                 <!-- Social Statistics -->
-                <LinearLayout
+                <LinearLayout android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -259,7 +261,7 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_welcome_button_primary"
                         app:backgroundTint="@null"
-                        android:text="@string/btn_follow_label"
+                        android:text="Chỉnh sửa hồ sơ"
                         android:textColor="@android:color/white"
                         android:textSize="12sp"
                         android:textStyle="bold"
@@ -275,7 +277,7 @@
                         android:layout_marginStart="6dp"
                         android:background="@drawable/bg_welcome_button_secondary"
                         app:backgroundTint="@null"
-                        android:text="@string/btn_message_label"
+                        android:text="Tìm người dùng"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
                         android:textStyle="bold"
@@ -291,7 +293,7 @@
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_welcome_button_secondary"
                     app:backgroundTint="@null"
-                    android:text="Đăng ký làm Menteee"
+                    android:text="Tìm mentor và đăng ký Mentee"
                     android:textColor="#0265D2"
                     android:textSize="12sp"
                     android:textStyle="bold"
@@ -330,7 +332,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
-                    android:text="@string/section_intro_default"
+                    android:text="Chưa có giới thiệu"
                     android:textColor="#334155"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -391,7 +393,7 @@
                             android:id="@+id/tv_education_school"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/education_school_default"
+                            android:text="Chưa cập nhật trường học"
                             android:textColor="#0F172A"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -401,11 +403,11 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="@string/education_major_default"
+                            android:text="Chưa cập nhật ngành học"
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
-                        <TextView
+                        <TextView android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -413,7 +415,7 @@
                             android:textColor="#64748B"
                             android:textSize="11sp" />
 
-                        <TextView
+                        <TextView android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -444,7 +446,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="@string/section_experience_title"
+                    android:text="Kỹ năng"
                     android:textColor="#0F172A"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -479,11 +481,12 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/experience_role_default"
+                            android:id="@+id/tv_profile_skills"
+                            android:text="Chưa cập nhật kỹ năng"
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
-                        <TextView
+                        <TextView android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -491,7 +494,7 @@
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
-                        <TextView
+                        <TextView android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
