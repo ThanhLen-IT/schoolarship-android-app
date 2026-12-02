@@ -90,6 +90,46 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
         }
         if ("in_progress".equals(a.status) || "completed".equals(a.status))
             ui.button(row, "Các yêu cầu hỗ trợ", () -> requests(a));
+        if ("completed".equals(a.status)) {
+            boolean verified =
+                    "awarded".equals(a.scholarship_outcome)
+                            || "not_awarded".equals(a.scholarship_outcome);
+            if (verified)
+                ui.text(
+                        row,
+                        "Admin đã xác nhận: "
+                                + ("awarded".equals(a.scholarship_outcome)
+                                        ? "Đạt học bổng"
+                                        : "Không đạt học bổng"),
+                        16);
+            else if ("pending".equals(a.outcome_submission_status))
+                ui.text(row, "Kết quả học bổng: Đã gửi minh chứng, chờ admin duyệt.", 14);
+            else if ("rejected".equals(a.outcome_submission_status))
+                ui.text(
+                        row,
+                        "Minh chứng bị từ chối: "
+                                + (a.outcome_review_note == null
+                                        ? "Vui lòng bổ sung."
+                                        : a.outcome_review_note),
+                        14);
+            else ui.text(row, "Kết quả học bổng: Chưa gửi minh chứng.", 14);
+            if (!mentor && !verified && !"pending".equals(a.outcome_submission_status))
+                ui.button(
+                        row,
+                        "rejected".equals(a.outcome_submission_status)
+                                ? "Gửi lại minh chứng kết quả"
+                                : "Báo cáo kết quả học bổng",
+                        () ->
+                                startActivity(
+                                        new android.content.Intent(
+                                                        this, SubmitOutcomeActivity.class)
+                                                .putExtra("application_id", a.id)));
+            if (!mentor && a.outcome_submission_id != null)
+                ui.button(
+                        row,
+                        "Xem minh chứng kết quả đã gửi",
+                        () -> MobileFiles.openOutcome(this, a.outcome_submission_id));
+        }
         if (!mentor && "completed".equals(a.status))
             ui.button(
                     row,

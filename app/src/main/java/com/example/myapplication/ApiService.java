@@ -33,11 +33,15 @@ public interface ApiService {
     Call<ApiResponse<UserProfile>> getCurrentUser(@Header("Authorization") String bearerToken);
 
     @GET("api/users/search")
-    Call<ApiResponse<List<UserProfile>>> searchUsers(@Header("Authorization") String token,
-            @Query("q") String query, @Query("page") int page, @Query("limit") int limit);
+    Call<ApiResponse<List<UserProfile>>> searchUsers(
+            @Header("Authorization") String token,
+            @Query("q") String query,
+            @Query("page") int page,
+            @Query("limit") int limit);
 
     @GET("api/users/{id}/public")
-    Call<ApiResponse<UserProfile>> publicUser(@Header("Authorization") String token, @Path("id") String id);
+    Call<ApiResponse<UserProfile>> publicUser(
+            @Header("Authorization") String token, @Path("id") String id);
 
     @GET("api/posts/{id}")
     Call<ApiResponse<CommunityPost>> getPost(@Path("id") String id);
@@ -186,8 +190,30 @@ public interface ApiService {
             @Query("page") int page,
             @Query("limit") int limit);
 
+    @GET("api/mentors")
+    Call<ApiResponse<List<UserProfile>>> mentors(
+            @Query("scholarship_id") String scholarship,
+            @Query("search") String search,
+            @Query("page") int page,
+            @Query("limit") int limit);
+
     @GET("api/mentors/{id}")
-    Call<ApiResponse<MobileData.Mentor>> mentor(@Path("id") String id);
+    Call<ApiResponse<MobileData.Mentor>> mentor(
+            @Path("id") String id, @Query("scholarship_id") String scholarship);
+
+    @retrofit2.http.Multipart
+    @POST("api/mentoring/applications/{id}/outcome-submissions")
+    Call<ApiResponse<Object>> submitOutcome(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @retrofit2.http.Part("outcome") okhttp3.RequestBody outcome,
+            @retrofit2.http.Part("note") okhttp3.RequestBody note,
+            @retrofit2.http.Part okhttp3.MultipartBody.Part evidence);
+
+    @retrofit2.http.Streaming
+    @GET("api/mentoring/outcome-submissions/{id}/evidence")
+    Call<okhttp3.ResponseBody> outcomeEvidence(
+            @Header("Authorization") String token, @Path("id") String id);
 
     @retrofit2.http.Multipart
     @POST("api/mentoring/applications/with-cv")

@@ -11,7 +11,8 @@ final class ProfileStore {
     }
 
     static String name(Context context) {
-        return UsernameText.name(prefs(context).getString("name", new TokenManager(context).getUserName()),
+        return UsernameText.name(
+                prefs(context).getString("name", new TokenManager(context).getUserName()),
                 prefs(context).getString("username", ""));
     }
 
@@ -28,6 +29,7 @@ final class ProfileStore {
                         profile.getSkills() == null
                                 ? ""
                                 : TextJoiner.join(", ", profile.getSkills()))
+                .putBoolean("verified_mentor", profile.isVerifiedMentor())
                 .putString("avatar", text(profile.getAvatarUrl()))
                 .apply();
     }

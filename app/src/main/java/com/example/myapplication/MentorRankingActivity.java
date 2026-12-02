@@ -134,6 +134,19 @@ public class MentorRankingActivity extends AppCompatActivity {
                                 fetchMentorRankingFromApi(
                                         Integer.parseInt(selectedScholarshipId), rankingPage + 1);
                         });
+        findViewById(R.id.btn_mentor_directory)
+                .setOnClickListener(
+                        v ->
+                                startActivity(
+                                        new Intent(this, MentorDirectoryActivity.class)
+                                                .putExtra("scholarship_id", selectedScholarshipId)
+                                                .putExtra(
+                                                        "scholarship_title",
+                                                        selectedScholarshipId.isEmpty()
+                                                                ? ""
+                                                                : tvScholarshipTitle
+                                                                        .getText()
+                                                                        .toString())));
         setupFilterListeners();
         if (selectedScholarshipId.isEmpty()) updateScholarship();
         else {

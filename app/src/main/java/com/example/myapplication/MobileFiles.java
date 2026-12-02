@@ -176,18 +176,37 @@ final class MobileFiles {
     }
 
     static void openCv(Activity a, String id) {
+        openPdf(a, id, false);
+    }
+
+    static void openOutcome(Activity a, String id) {
+        openPdf(a, id, true);
+    }
+
+    private static void openPdf(Activity a, String id, boolean outcome) {
         new Thread(
                         () -> {
                             try {
                                 retrofit2.Response<okhttp3.ResponseBody> r =
-                                        ApiClient.getApiService().cv(ApiUi.bearer(a), id).execute();
+                                        (outcome
+                                                        ? ApiClient.getApiService()
+                                                                .outcomeEvidence(
+                                                                        ApiUi.bearer(a), id)
+                                                        : ApiClient.getApiService()
+                                                                .cv(ApiUi.bearer(a), id))
+                                                .execute();
                                 if (!r.isSuccessful() || r.body() == null) {
                                     if (r.errorBody() != null) r.errorBody().close();
                                     throw new IOException();
                                 }
                                 File dir = new File(a.getCacheDir(), "cv");
                                 dir.mkdirs();
-                                File target = new File(dir, "cv-" + Long.parseLong(id) + ".pdf");
+                                File target =
+                                        new File(
+                                                dir,
+                                                (outcome ? "outcome-" : "cv-")
+                                                        + Long.parseLong(id)
+                                                        + ".pdf");
                                 try (okhttp3.ResponseBody body = r.body();
                                         InputStream in = body.byteStream();
                                         OutputStream out = new FileOutputStream(target)) {
@@ -220,7 +239,8 @@ final class MobileFiles {
                                                                         android.content.Intent
                                                                                 .FLAG_GRANT_READ_URI_PERMISSION));
                                             } catch (RuntimeException e) {
-                                                ApiUi.error(a, "Cần ứng dụng đọc PDF để mở CV.");
+                                                ApiUi.error(
+                                                        a, "Cần ứng dụng đọc PDF để mở tài liệu.");
                                             }
                                         });
                             } catch (Exception e) {
@@ -228,7 +248,7 @@ final class MobileFiles {
                                         () -> {
                                             if (ApiUi.alive(a))
                                                 ApiUi.error(
-                                                        a, "Không thể tải CV. Vui lòng thử lại.");
+                                                        a, "Không thể tải PDF. Vui lòng thử lại.");
                                         });
                             }
                         },

@@ -177,6 +177,7 @@
                 android:textStyle="bold"
                 android:autofillHints="" />
 
+            <Button android:id="@+id/btn_mentor_directory" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tất cả mentor đã duyệt / Đăng ký Mentee" />
             <TextView android:id="@+id/tv_ranking_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="@string/ranking_choose_first" android:textColor="@color/color_text_hint" />
             <!-- Filters Section -->
             <LinearLayout
