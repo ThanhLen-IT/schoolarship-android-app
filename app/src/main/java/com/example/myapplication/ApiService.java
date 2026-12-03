@@ -64,6 +64,20 @@ public interface ApiService {
             @Query("deadline_from") String deadlineFrom,
             @Query("deadline_to") String deadlineTo);
 
+    @GET("api/scholarships")
+    Call<ApiResponse<List<Scholarship>>> getScholarshipsByAvailability(
+            @Query("search") String search,
+            @Query("country") String country,
+            @Query("study_level") String studyLevel,
+            @Query("page") Integer page,
+            @Query("limit") Integer limit,
+            @Query("sort") String sort,
+            @Query("type") String type,
+            @Query("major") String major,
+            @Query("deadline_from") String deadlineFrom,
+            @Query("deadline_to") String deadlineTo,
+            @Query("availability") String availability);
+
     @GET("api/scholarships/{id}")
     Call<ApiResponse<Scholarship>> getScholarshipDetail(@Path("id") String scholarshipId);
 

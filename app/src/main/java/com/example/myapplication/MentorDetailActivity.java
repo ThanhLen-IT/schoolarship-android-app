@@ -71,6 +71,16 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
                             card,
                             m.getSkills() == null ? "" : TextJoiner.join(", ", m.getSkills()),
                             14);
+                    if (!m.canApplyForMentoring()) {
+                        ui.text(
+                                card,
+                                "Học bổng đã hết hạn. Không thể đăng ký mentoring mới cho kỳ này;"
+                                    + " hồ sơ đang có vẫn tiếp tục.",
+                                16);
+                        ui.button(card, "Mở cuộc trò chuyện", () -> MobileForms.chat(this, mentor));
+                        ui.ready(false);
+                        return;
+                    }
                     filename = ui.text(card, cv == null ? "Chưa chọn CV" : "Đã chọn CV PDF", 14);
                     ui.button(
                             card,

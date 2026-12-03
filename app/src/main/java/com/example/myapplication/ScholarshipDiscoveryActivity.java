@@ -30,6 +30,17 @@ import java.util.List;
 import java.util.Locale;
 
 public class ScholarshipDiscoveryActivity extends AppCompatActivity {
+    private String lastCalendarDay = Scholarship.todayInVietnam();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String day = Scholarship.todayInVietnam();
+        if (!day.equals(lastCalendarDay)) {
+            lastCalendarDay = day;
+            fetchScholarshipsFromApi();
+        }
+    }
 
     public static final String EXTRA_FOCUS_SEARCH = "extra_focus_search";
     private boolean focusSearchOnWindow;
@@ -55,6 +66,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     private Date endDate = null;
     private String searchQuery = "";
     private String currentSort = "Mới nhất";
+    private String availability = "active";
+    private TextView btnAvailability;
 
     private TextView tvSelectedCountry,
             tvResultCount,
@@ -77,10 +90,12 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         // Inflation asks the parent to generate LayoutParams, which requires
         // the RecyclerView's LayoutManager to be installed already.
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        headerView = getLayoutInflater().inflate(
-                R.layout.view_scholarship_discovery_header, recyclerView, false);
-        footerView = getLayoutInflater().inflate(
-                R.layout.view_scholarship_discovery_footer, recyclerView, false);
+        headerView =
+                getLayoutInflater()
+                        .inflate(R.layout.view_scholarship_discovery_header, recyclerView, false);
+        footerView =
+                getLayoutInflater()
+                        .inflate(R.layout.view_scholarship_discovery_footer, recyclerView, false);
         focusSearchOnWindow =
                 savedInstanceState == null
                         && getIntent().getBooleanExtra(EXTRA_FOCUS_SEARCH, false);
@@ -119,6 +134,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         btnFilterFunding = screenView(R.id.btn_filter_funding);
         btnFilterDeadline = screenView(R.id.btn_filter_deadline);
         tvSort = screenView(R.id.tv_sort);
+        btnAvailability = screenView(R.id.btn_filter_availability);
+        btnAvailability.setOnClickListener(v -> showAvailability());
 
         EditText etSearch = screenView(R.id.et_scholarship_search);
 
@@ -131,21 +148,26 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
             // Controls and cards must have the same scroll owner. An outer
             // ScrollView can clip the RecyclerView while consuming its gestures.
             recyclerView.setItemAnimator(null);
-            recyclerView.setAdapter(new ConcatAdapter(
-                    new StaticSectionAdapter(headerView),
-                    adapter,
-                    new StaticSectionAdapter(footerView)));
+            recyclerView.setAdapter(
+                    new ConcatAdapter(
+                            new StaticSectionAdapter(headerView),
+                            adapter,
+                            new StaticSectionAdapter(footerView)));
             final int inset = Math.round(16 * getResources().getDisplayMetrics().density);
-            recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
-                @Override
-                public void getItemOffsets(Rect outRect, View view,
-                        RecyclerView parent, RecyclerView.State state) {
-                    if (parent.getChildViewHolder(view).getBindingAdapter() == adapter) {
-                        outRect.left = inset;
-                        outRect.right = inset;
-                    }
-                }
-            });
+            recyclerView.addItemDecoration(
+                    new RecyclerView.ItemDecoration() {
+                        @Override
+                        public void getItemOffsets(
+                                Rect outRect,
+                                View view,
+                                RecyclerView parent,
+                                RecyclerView.State state) {
+                            if (parent.getChildViewHolder(view).getBindingAdapter() == adapter) {
+                                outRect.left = inset;
+                                outRect.right = inset;
+                            }
+                        }
+                    });
         }
 
         recyclerView.addOnScrollListener(
@@ -190,6 +212,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                             btnFilterField.setText(R.string.filter_field);
                             btnFilterFunding.setText(R.string.filter_funding);
                             btnFilterDeadline.setText(R.string.filter_deadline);
+                            availability = "active";
+                            updateAvailabilityLabel();
                             tvSort.setText(
                                     "Mới nhất".equals(currentSort)
                                             ? getString(R.string.sort_label)
@@ -280,7 +304,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 ApiUi.request(
                         this,
                         ApiClient.getApiService()
-                                .getScholarships(
+                                .getScholarshipsByAvailability(
                                         searchQuery.isEmpty() ? null : searchQuery,
                                         country,
                                         level,
@@ -292,7 +316,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                                                 : selectedFunding,
                                         "All fields".equals(selectedField) ? null : selectedField,
                                         startDate == null ? null : apiDate.format(startDate),
-                                        endDate == null ? null : apiDate.format(endDate)),
+                                        endDate == null ? null : apiDate.format(endDate),
+                                        availability),
                         result -> {
                             loading = false;
                             currentPage = page;
@@ -347,6 +372,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         state.putString("funding", selectedFunding);
         state.putString("query", searchQuery);
         state.putString("sort", currentSort);
+        state.putString("availability", availability);
         if (startDate != null) state.putLong("from", startDate.getTime());
         if (endDate != null) state.putLong("to", endDate.getTime());
         super.onSaveInstanceState(state);
@@ -360,6 +386,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         selectedFunding = state.getString("funding", selectedFunding);
         searchQuery = state.getString("query", "");
         currentSort = state.getString("sort", currentSort);
+        availability = state.getString("availability", "active");
+        updateAvailabilityLabel();
         if (state.containsKey("from")) startDate = new Date(state.getLong("from"));
         if (state.containsKey("to")) endDate = new Date(state.getLong("to"));
         search.setText(searchQuery);
@@ -401,7 +429,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                         || !"All funding".equals(selectedFunding)
                         || startDate != null
                         || endDate != null
-                        || !"Mới nhất".equals(currentSort);
+                        || !"Mới nhất".equals(currentSort)
+                        || !"active".equals(availability);
         screenView(R.id.btn_clear_filters).setVisibility(active ? View.VISIBLE : View.GONE);
         TextView empty = screenView(R.id.tv_search_empty);
         empty.setText("Không tìm thấy học bổng phù hợp. Chạm để tải lại.");
@@ -510,6 +539,37 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                                     ? getString(R.string.filter_funding)
                                     : value);
                 });
+    }
+
+    private void updateAvailabilityLabel() {
+        String label = "Chưa hết hạn";
+        if ("open".equals(availability)) label = "Còn hạn";
+        if ("expired".equals(availability)) label = "Đã hết hạn";
+        if ("unknown".equals(availability)) label = "Chưa rõ hạn";
+        if ("all".equals(availability)) label = "Tất cả hạn nộp";
+        btnAvailability.setText(label);
+    }
+
+    private void showAvailability() {
+        String[] keys = {"active", "open", "expired", "unknown", "all"};
+        String[] labels = {
+            "Chưa hết hạn (gồm chưa công bố hạn)",
+            "Còn hạn",
+            "Đã hết hạn",
+            "Chưa công bố hạn",
+            "Tất cả"
+        };
+        new AlertDialog.Builder(this)
+                .setTitle("Tình trạng hạn nộp")
+                .setItems(
+                        labels,
+                        (dialog, index) -> {
+                            availability = keys[index];
+                            updateAvailabilityLabel();
+                            fetchScholarshipsFromApi();
+                        })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 
     private void showDeadlineDialog() {

@@ -1,6 +1,12 @@
 package com.example.myapplication;
 
 public class UserProfile {
+    private Boolean can_apply_for_mentoring;
+
+    public boolean canApplyForMentoring() {
+        return !Boolean.FALSE.equals(can_apply_for_mentoring);
+    }
+
     private String id;
     private String email;
     private String full_name;
