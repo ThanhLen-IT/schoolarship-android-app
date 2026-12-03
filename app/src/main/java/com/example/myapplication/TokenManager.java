@@ -17,6 +17,7 @@ public class TokenManager {
 
     public void saveToken(String token) {
         prefs.edit().putString(KEY_TOKEN, token).apply();
+        if (RealtimeClient.get() != null) RealtimeClient.get().refresh();
     }
 
     public String getToken() {
@@ -24,10 +25,7 @@ public class TokenManager {
     }
 
     public void saveUser(String email, String name) {
-        prefs.edit()
-                .putString(KEY_USER_EMAIL, email)
-                .putString(KEY_USER_NAME, name)
-                .apply();
+        prefs.edit().putString(KEY_USER_EMAIL, email).putString(KEY_USER_NAME, name).apply();
     }
 
     public String getUserEmail() {

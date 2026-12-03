@@ -23,6 +23,22 @@ public interface ApiService {
     @POST("api/auth/login")
     Call<ApiResponse<AuthData>> login(@Body LoginRequest request);
 
+    @POST("api/auth/change-password")
+    Call<ApiResponse<Object>> changePassword(
+            @Header("Authorization") String token, @Body java.util.Map<String, String> body);
+
+    @GET("api/notifications?unread=true")
+    Call<ApiResponse<List<MobileData.Notice>>> unreadNotifications(
+            @Header("Authorization") String token,
+            @Query("page") int page,
+            @Query("limit") int limit);
+
+    @GET("api/posts/mine")
+    Call<ApiResponse<List<CommunityPost>>> myPosts(
+            @Header("Authorization") String token,
+            @Query("page") int page,
+            @Query("limit") int limit);
+
     @POST("api/auth/forgot-password")
     Call<ApiResponse<Object>> forgotPassword(@Body java.util.Map<String, String> request);
 

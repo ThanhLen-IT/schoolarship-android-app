@@ -223,7 +223,7 @@ public class CreatePostActivity extends AppCompatActivity {
                 this,
                 ApiClient.getApiService().createPost(ApiUi.bearer(this), body),
                 result -> {
-                    ApiUi.error(this, "Đã đăng bài viết trên máy chủ.");
+                    ApiUi.error(this, "Đã gửi bài viết, đang chờ quản trị viên duyệt.");
                     finish();
                 },
                 message -> {

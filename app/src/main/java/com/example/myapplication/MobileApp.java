@@ -4,6 +4,7 @@ public class MobileApp extends android.app.Application {
     public void onCreate() {
         super.onCreate();
         applyTheme(this);
+        RealtimeClient.install(this);
     }
 
     static void applyTheme(android.content.Context c) {

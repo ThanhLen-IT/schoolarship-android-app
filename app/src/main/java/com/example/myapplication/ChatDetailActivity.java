@@ -10,13 +10,28 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
             EXTRA_CHAT_AVATAR = "extra_chat_avatar";
     private MobileScreen ui;
     private String cid, self, latest, oldest, pendingKey;
-    private boolean loading, older = true, sending, active;
+    private boolean loading, older = true, sending, active, refreshPending;
+    private final Handler poll = new Handler(Looper.getMainLooper());
+    private final Runnable refresh = () -> load(false);
+    private final RealtimeClient.Listener realtime =
+            (event, data) -> {
+                if ("connected".equals(event)
+                        || ("new_message".equals(event)
+                                && data != null
+                                && java.util.Objects.equals(
+                                        cid, data.optString("conversation_id")))) {
+                    if (loading) refreshPending = true;
+                    else load(false);
+                }
+                if ("disconnected".equals(event)) {
+                    poll.removeCallbacks(refresh);
+                    poll.postDelayed(refresh, 10000);
+                }
+            };
     private EditText input;
     private Button send;
     private final List<MobileData.Message> items = new ArrayList<>();
-    private final Handler poll = new Handler(Looper.getMainLooper());
     private retrofit2.Call<?> activeCall;
-    private final Runnable refresh = () -> load(false);
 
     @Override
     protected void onCreate(Bundle b) {
@@ -59,6 +74,8 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
     protected void onStart() {
         super.onStart();
         active = true;
+        RealtimeClient.get().add(realtime);
+        RealtimeClient.get().conversation(cid);
         if (ApiUi.requireLogin(this)) load(false);
     }
 
@@ -114,9 +131,12 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
                             }
                             render(!before && !fresh.isEmpty());
                             poll.removeCallbacks(refresh);
-                            if (active)
-                                poll.postDelayed(
-                                        refresh, !before && !initial && r.hasMore() ? 0 : 5000);
+                            if (active
+                                    && (refreshPending || (!before && !initial && r.hasMore()))) {
+                                refreshPending = false;
+                                poll.post(refresh);
+                            } else if (active && !RealtimeClient.get().connected())
+                                poll.postDelayed(refresh, 10000);
                         },
                         m -> {
                             loading = false;
@@ -170,6 +190,8 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
     @Override
     protected void onStop() {
         active = false;
+        RealtimeClient.get().remove(realtime);
+        RealtimeClient.get().conversation(null);
         poll.removeCallbacksAndMessages(null);
         if (activeCall != null) activeCall.cancel();
         loading = false;

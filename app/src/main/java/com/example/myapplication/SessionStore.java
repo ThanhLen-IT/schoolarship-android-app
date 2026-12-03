@@ -5,6 +5,9 @@ final class SessionStore {
 
     static void clear(android.content.Context context) {
         android.content.Context app = context.getApplicationContext();
+        BackgroundNotificationService.disable(app);
+        if (RealtimeClient.get() != null) RealtimeClient.get().disconnect();
+        androidx.core.app.NotificationManagerCompat.from(app).cancelAll();
         ProfileStore.prefs(app).edit().clear().apply();
         new TokenManager(app).clear();
         com.bumptech.glide.Glide.get(app).clearMemory();

@@ -54,10 +54,13 @@ public class AccountSettingsActivity extends AppCompatActivity {
 
         View rowEnableMentor = findViewById(R.id.row_enable_mentor_mode);
         if (rowEnableMentor != null) {
-            rowEnableMentor.setOnClickListener(v -> {
-                Intent intent = new Intent(AccountSettingsActivity.this, BecomeMentorActivity.class);
-                startActivity(intent);
-            });
+            rowEnableMentor.setOnClickListener(
+                    v -> {
+                        Intent intent =
+                                new Intent(
+                                        AccountSettingsActivity.this, BecomeMentorActivity.class);
+                        startActivity(intent);
+                    });
         }
 
         // Section 2: Hiển thị
@@ -92,7 +95,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
                     v -> {
                         Intent intent =
                                 new Intent(
-                                        AccountSettingsActivity.this, ForgotPasswordActivity.class);
+                                        AccountSettingsActivity.this, ChangePasswordActivity.class);
                         startActivity(intent);
                     });
         }
