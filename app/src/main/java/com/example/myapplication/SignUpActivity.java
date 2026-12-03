@@ -115,6 +115,13 @@ public class SignUpActivity extends AppCompatActivity {
             return;
         }
 
+        EditText usernameInput = findViewById(R.id.et_signup_username);
+        if (!UsernameText.valid(usernameInput.getText().toString())) {
+            usernameInput.setError(getString(R.string.signup_username_invalid));
+            usernameInput.requestFocus();
+            return;
+        }
+        String username = UsernameText.normalize(usernameInput.getText().toString());
         String fullName = etFullName.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString();
@@ -125,7 +132,7 @@ public class SignUpActivity extends AppCompatActivity {
         Toast.makeText(this, "Đang kết nối API đăng ký...", Toast.LENGTH_SHORT).show();
 
         RegisterRequest registerRequest =
-                new RegisterRequest(email, password, fullName, null, university, major);
+                new RegisterRequest(email, password, fullName, username, university, major);
 
         android.view.View submit = findViewById(R.id.btn_register);
         submit.setEnabled(false);
@@ -155,6 +162,5 @@ public class SignUpActivity extends AppCompatActivity {
                     submit.setEnabled(true);
                     ApiUi.error(this, message);
                 });
-
     }
 }
