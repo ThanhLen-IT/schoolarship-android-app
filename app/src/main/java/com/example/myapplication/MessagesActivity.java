@@ -8,7 +8,27 @@ import java.util.*;
 public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
     private MobileScreen ui;
     private int page = 0, pages = 0;
-    private boolean loading;
+    private boolean loading, refreshPending;
+    private final RealtimeClient.Listener realtime =
+            (event, data) -> {
+                if ("new_message".equals(event) || "connected".equals(event)) {
+                    if (loading) refreshPending = true;
+                    else load(1);
+                }
+            };
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        RealtimeClient.get().add(realtime);
+    }
+
+    @Override
+    protected void onStop() {
+        RealtimeClient.get().remove(realtime);
+        super.onStop();
+    }
+
     private final List<MobileData.Conversation> items = new ArrayList<>();
 
     @Override
@@ -20,7 +40,8 @@ public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
 
     private retrofit2.Call<ApiResponse<List<MobileData.Conversation>>> request;
 
-    @Override protected void onResume() {
+    @Override
+    protected void onResume() {
         super.onResume();
         if (ApiUi.requireLogin(this)) load(1);
     }
@@ -29,22 +50,31 @@ public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
         if (loading) return;
         loading = true;
         ui.loading();
-        request = ApiUi.request(this,
-                ApiClient.getApiService().conversations(ApiUi.bearer(this), requestedPage, 20),
-                result -> {
-                    loading = false;
-                    page = requestedPage;
-                    pages = result.getTotalPages() == null ? page : result.getTotalPages();
-                    if (requestedPage == 1) items.clear();
-                    if (result.getData() != null) items.addAll(result.getData());
-                    render();
-                }, message -> {
-                    loading = false;
-                    ui.failed(message, () -> load(requestedPage));
-                });
+        request =
+                ApiUi.request(
+                        this,
+                        ApiClient.getApiService()
+                                .conversations(ApiUi.bearer(this), requestedPage, 20),
+                        result -> {
+                            loading = false;
+                            page = requestedPage;
+                            pages = result.getTotalPages() == null ? page : result.getTotalPages();
+                            if (requestedPage == 1) items.clear();
+                            if (result.getData() != null) items.addAll(result.getData());
+                            render();
+                            if (refreshPending) {
+                                refreshPending = false;
+                                load(1);
+                            }
+                        },
+                        message -> {
+                            loading = false;
+                            ui.failed(message, () -> load(requestedPage));
+                        });
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         if (request != null) request.cancel();
         super.onDestroy();
     }

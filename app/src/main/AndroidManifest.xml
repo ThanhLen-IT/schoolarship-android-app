@@ -3,6 +3,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
     <application
         android:name=".MobileApp"
         android:allowBackup="false"
@@ -13,6 +17,12 @@
         android:roundIcon="@drawable/avata_app"
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
+        <activity android:name=".ChangePasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".MyPostsActivity" android:exported="false" />
+        <activity android:name=".BackgroundNotificationsActivity" android:exported="false" />
+        <service android:name=".BackgroundNotificationService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled persistent connection to the app server for incoming mentoring chat and account notifications without a third-party push provider. Visible ongoing notification with a stop action." />
+        </service>
         <activity
             android:name=".MainActivity"
             android:exported="true"

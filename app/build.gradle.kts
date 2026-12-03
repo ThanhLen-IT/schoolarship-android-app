@@ -43,6 +43,7 @@ android {
 }
 
 dependencies {
+    implementation("io.socket:socket.io-client:2.1.1") { exclude(group = "org.json", module = "json") }
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")

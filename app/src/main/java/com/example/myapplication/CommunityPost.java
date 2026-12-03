@@ -4,6 +4,15 @@ import java.io.Serializable;
 
 public class CommunityPost implements Serializable {
     private String id;
+    private String moderation_status, moderation_reason;
+
+    public String getModerationStatus() {
+        return moderation_status;
+    }
+
+    public String getModerationReason() {
+        return moderation_reason;
+    }
 
     @com.google.gson.annotations.SerializedName("author_name")
     private String authorName;
@@ -20,9 +29,19 @@ public class CommunityPost implements Serializable {
     private String title;
     private String author_username;
     private java.util.List<PostMention> mentions;
-    public String getTitle() { return title == null ? "" : title; }
-    public String getRawContent() { return content == null ? "" : content; }
-    public java.util.List<PostMention> getMentions() { return mentions; }
+
+    public String getTitle() {
+        return title == null ? "" : title;
+    }
+
+    public String getRawContent() {
+        return content == null ? "" : content;
+    }
+
+    public java.util.List<PostMention> getMentions() {
+        return mentions;
+    }
+
     private int avatarResId;
 
     @com.google.gson.annotations.SerializedName("created_at")

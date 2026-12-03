@@ -70,8 +70,13 @@ public class CommunityActivity extends AppCompatActivity {
         android.view.ViewGroup writeParent = findViewById(R.id.layout_top_section);
         android.widget.Button peopleButton = new android.widget.Button(this);
         peopleButton.setText("Tìm người dùng bằng @username");
-        peopleButton.setOnClickListener(v -> startActivity(new Intent(this, UserDirectoryActivity.class)));
+        peopleButton.setOnClickListener(
+                v -> startActivity(new Intent(this, UserDirectoryActivity.class)));
         writeParent.addView(peopleButton);
+        android.widget.Button mine = new android.widget.Button(this);
+        mine.setText("Bài viết của tôi");
+        mine.setOnClickListener(v -> startActivity(new Intent(this, MyPostsActivity.class)));
+        writeParent.addView(mine);
 
         // Search Bar
         EditText etSearch = findViewById(R.id.et_community_search);
@@ -136,18 +141,29 @@ public class CommunityActivity extends AppCompatActivity {
     private void loadPosts(int requestedPage) {
         if (feedCall != null) feedCall.cancel();
         loading = true;
-        feedCall = ApiUi.request(this,
-                ApiClient.getApiService().getPosts(serverQuery, requestedPage, 10), result -> {
-                    loading = false;
-                    page = requestedPage;
-                    pages = result.getTotalPages() == null ? requestedPage : result.getTotalPages();
-                    if (requestedPage == 1) allPosts.clear();
-                    if (result.getData() != null) allPosts.addAll(result.getData());
-                    filterPosts("");
-                }, message -> { loading = false; ApiUi.error(this, message); });
+        feedCall =
+                ApiUi.request(
+                        this,
+                        ApiClient.getApiService().getPosts(serverQuery, requestedPage, 10),
+                        result -> {
+                            loading = false;
+                            page = requestedPage;
+                            pages =
+                                    result.getTotalPages() == null
+                                            ? requestedPage
+                                            : result.getTotalPages();
+                            if (requestedPage == 1) allPosts.clear();
+                            if (result.getData() != null) allPosts.addAll(result.getData());
+                            filterPosts("");
+                        },
+                        message -> {
+                            loading = false;
+                            ApiUi.error(this, message);
+                        });
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         handler.removeCallbacks(searchTask);
         if (feedCall != null) feedCall.cancel();
         super.onDestroy();

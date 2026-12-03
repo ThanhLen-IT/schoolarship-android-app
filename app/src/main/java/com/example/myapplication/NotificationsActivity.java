@@ -8,7 +8,14 @@ import java.util.*;
 public class NotificationsActivity extends androidx.appcompat.app.AppCompatActivity {
     private MobileScreen ui;
     private int page, pages;
-    private boolean loading;
+    private boolean loading, refreshPending;
+    private final RealtimeClient.Listener realtime =
+            (event, data) -> {
+                if ("new_notification".equals(event) || "connected".equals(event)) {
+                    if (loading) refreshPending = true;
+                    else load(1);
+                }
+            };
     private final List<MobileData.Notice> items = new ArrayList<>();
 
     @Override
@@ -18,6 +25,10 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
         ui.button(ui.footer, "Làm mới", () -> load(1));
         ui.button(
                 ui.footer,
+                "Nhận thông báo khi chạy nền",
+                () -> startActivity(new Intent(this, BackgroundNotificationsActivity.class)));
+        ui.button(
+                ui.footer,
                 "Đánh dấu tất cả đã đọc",
                 () ->
                         ApiUi.request(
@@ -25,6 +36,18 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                                 ApiClient.getApiService().readNotices(ApiUi.bearer(this)),
                                 r -> load(1),
                                 m -> ApiUi.error(this, m)));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        RealtimeClient.get().add(realtime);
+    }
+
+    @Override
+    protected void onStop() {
+        RealtimeClient.get().remove(realtime);
+        super.onStop();
     }
 
     @Override
@@ -47,6 +70,10 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                     if (n == 1) items.clear();
                     if (r.getData() != null) items.addAll(r.getData());
                     render();
+                    if (refreshPending) {
+                        refreshPending = false;
+                        load(1);
+                    }
                 },
                 m -> {
                     loading = false;
@@ -78,8 +105,12 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                         startActivity(
                                 new Intent(this, ChatDetailActivity.class)
                                         .putExtra("conversation_id", n.reference_id));
+                    else if ("community".equals(n.type))
+                        startActivity(new Intent(this, MyPostsActivity.class));
                     else if ("post_mention".equals(n.type))
-                        startActivity(new Intent(this, PostDetailActivity.class).putExtra("post_id", n.reference_id));
+                        startActivity(
+                                new Intent(this, PostDetailActivity.class)
+                                        .putExtra("post_id", n.reference_id));
                     else if ("verification".equals(n.type))
                         startActivity(
                                 new Intent(this, VerificationStatusActivity.class)
