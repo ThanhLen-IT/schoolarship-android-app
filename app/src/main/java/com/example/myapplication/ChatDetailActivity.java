@@ -9,7 +9,7 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
     public static final String EXTRA_CHAT_NAME = "extra_chat_name",
             EXTRA_CHAT_AVATAR = "extra_chat_avatar";
     private OriginalListScreen ui;
-    private String cid, self, latest, oldest, pendingKey;
+    private String cid, self, latest, oldest, pendingKey, peerAvatar;
     private boolean loading, older = true, sending, active, refreshPending;
     private final Handler poll = new Handler(Looper.getMainLooper());
     private final Runnable refresh = () -> load(false);
@@ -48,7 +48,10 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
         if (peer == null) peer = getIntent().getStringExtra(EXTRA_CHAT_NAME);
         ((TextView) findViewById(R.id.tv_chat_name)).setText(peer == null ? "Trò chuyện" : peer);
         // Presence is not supplied by this API; do not claim the peer is online.
-        findViewById(R.id.tv_chat_status).setVisibility(android.view.View.GONE);
+        ((android.view.View) findViewById(R.id.tv_chat_status).getParent())
+                .setVisibility(android.view.View.GONE);
+        peerAvatar = getIntent().getStringExtra("peer_avatar_url");
+        RemoteImage.show(findViewById(R.id.iv_chat_avatar), peerAvatar);
         input = findViewById(R.id.et_message);
         input.setFilters(
                 new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(4000)});
@@ -170,6 +173,9 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
                                     ? R.layout.item_chat_outgoing
                                     : R.layout.item_chat_incoming,
                             row -> {
+                                if (row.findViewById(R.id.iv_sender_avatar) != null)
+                                    RemoteImage.show(
+                                            row.findViewById(R.id.iv_sender_avatar), peerAvatar);
                                 OriginalListScreen.text(row, R.id.tv_message_text, m.message);
                                 OriginalListScreen.text(
                                         row,

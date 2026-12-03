@@ -151,6 +151,7 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                                     row.findViewById(R.id.btn_card_reject)
                                             .setOnClickListener(v -> progress(a, "reject"));
                                 } else {
+                                    RemoteImage.show(row.findViewById(R.id.iv_mentor_avatar), null);
                                     OriginalListScreen.text(row, R.id.tv_mentor_name, name);
                                     OriginalListScreen.text(
                                             row, R.id.tv_mentor_org, a.scholarship_title);

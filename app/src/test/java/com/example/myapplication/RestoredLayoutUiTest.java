@@ -237,6 +237,7 @@ public class RestoredLayoutUiTest {
                         new Intent()
                                 .putExtra("application_id", "11")
                                 .putExtra("mentor_id", "9")
+                                .putExtra(MentorReviewActivity.EXTRA_MENTOR_NAME, "Mentor minh họa")
                                 .putExtra(
                                         MentorReviewActivity.EXTRA_SCHOLARSHIP_NAME,
                                         "Học bổng nghiên cứu 2027"));

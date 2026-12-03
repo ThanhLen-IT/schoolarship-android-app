@@ -85,9 +85,11 @@ public class MentorReviewActivity extends AppCompatActivity {
         if (tvScholarshipName != null && !TextUtils.isEmpty(scholarshipName)) {
             tvScholarshipName.setText(scholarshipName);
         }
-        if (tvMentorServices != null && !TextUtils.isEmpty(services)) {
-            tvMentorServices.setText(services);
-        }
+        if (tvMentorServices != null)
+            tvMentorServices.setText(
+                    !TextUtils.isEmpty(services)
+                            ? services
+                            : getIntent().getStringExtra(EXTRA_MENTOR_NAME));
 
         findViewById(R.id.btn_upload_evidence).setVisibility(View.GONE);
         findViewById(R.id.cb_anonymous_review).setVisibility(View.GONE);

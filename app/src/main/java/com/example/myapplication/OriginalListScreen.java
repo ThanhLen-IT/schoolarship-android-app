@@ -57,6 +57,10 @@ final class OriginalListScreen {
     OriginalListScreen(Activity owner, int layout, int listId, int backId) {
         this.owner = owner;
         owner.setContentView(layout);
+        if (layout == R.layout.activity_messages)
+            RemoteImage.show(
+                    owner.findViewById(R.id.iv_header_avatar),
+                    ProfileStore.prefs(owner).getString("avatar", ""));
         View root = owner.findViewById(R.id.main);
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
                 root,

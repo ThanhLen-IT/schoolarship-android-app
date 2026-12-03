@@ -60,7 +60,9 @@ final class MobileForms {
                     if (r.getData() != null)
                         a.startActivity(
                                 new android.content.Intent(a, ChatDetailActivity.class)
-                                        .putExtra("conversation_id", r.getData().id));
+                                        .putExtra("conversation_id", r.getData().id)
+                                        .putExtra("peer_name", r.getData().peer_name)
+                                        .putExtra("peer_avatar_url", r.getData().avatar_url));
                 },
                 m -> ApiUi.error(a, m));
     }
