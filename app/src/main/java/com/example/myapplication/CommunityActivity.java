@@ -67,17 +67,7 @@ public class CommunityActivity extends AppCompatActivity {
                     });
         }
 
-        android.view.ViewGroup writeParent = findViewById(R.id.layout_top_section);
-        android.widget.Button peopleButton = new android.widget.Button(this);
-        peopleButton.setText("Tìm người dùng bằng @username");
-        peopleButton.setOnClickListener(
-                v -> startActivity(new Intent(this, UserDirectoryActivity.class)));
-        writeParent.addView(peopleButton);
-        android.widget.Button mine = new android.widget.Button(this);
-        mine.setText("Bài viết của tôi");
-        mine.setOnClickListener(v -> startActivity(new Intent(this, MyPostsActivity.class)));
-        writeParent.addView(mine);
-
+        registerForContextMenu(btnWritePost);
         // Search Bar
         EditText etSearch = findViewById(R.id.et_community_search);
 
@@ -130,6 +120,25 @@ public class CommunityActivity extends AppCompatActivity {
 
         // Setup Bottom Navigation
         setupBottomNavigation();
+    }
+
+    @Override
+    public void onCreateContextMenu(
+            android.view.ContextMenu menu,
+            View view,
+            android.view.ContextMenu.ContextMenuInfo info) {
+        menu.add("Bài viết của tôi")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            startActivity(new Intent(this, MyPostsActivity.class));
+                            return true;
+                        });
+        menu.add("Tìm người dùng bằng @username")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            startActivity(new Intent(this, UserDirectoryActivity.class));
+                            return true;
+                        });
     }
 
     @Override

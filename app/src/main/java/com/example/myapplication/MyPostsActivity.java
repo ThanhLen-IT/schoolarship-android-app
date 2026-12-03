@@ -5,7 +5,7 @@ import android.os.Bundle;
 import java.util.*;
 
 public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
-    private MobileScreen ui;
+    private OriginalListScreen ui;
     private int page, pages;
     private boolean loading, refreshPending;
     private final List<CommunityPost> items = new ArrayList<>();
@@ -20,8 +20,17 @@ public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        ui = new MobileScreen(this, "Bài viết của tôi");
-        ui.button(ui.footer, "Làm mới", () -> load(1));
+        ui =
+                new OriginalListScreen(
+                        this, R.layout.activity_community, R.id.recycler_community_feed, 0);
+        findViewById(R.id.btn_write_post)
+                .setOnClickListener(
+                        v ->
+                                startActivity(
+                                        new android.content.Intent(
+                                                this, CreatePostActivity.class)));
+        ((android.widget.EditText) findViewById(R.id.et_community_search))
+                .setHint("Bài viết của tôi");
     }
 
     @Override
@@ -63,22 +72,40 @@ public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
     }
 
     private void render() {
-        ui.rows.removeAllViews();
-        for (CommunityPost p : items) {
-            android.widget.LinearLayout row = ui.card();
-            ui.text(row, p.getTitle(), 18);
-            String status =
-                    "published".equals(p.getModerationStatus())
-                            ? "Đã công khai"
-                            : "hidden".equals(p.getModerationStatus())
-                                    ? "Đã ẩn / từ chối"
-                                    : "Chờ duyệt";
-            ui.text(row, status, 14);
-            ui.text(row, p.getRawContent(), 14);
-            if (p.getModerationReason() != null)
-                ui.text(row, "Lý do: " + p.getModerationReason(), 14);
+        List<OriginalListScreen.Row> rows = new ArrayList<>();
+        CommunityPostAdapter cards = new CommunityPostAdapter(items, () -> load(1));
+        for (int i = 0; i < items.size(); i++) {
+            final int index = i;
+            CommunityPost p = items.get(i);
+            rows.add(
+                    new OriginalListScreen.Row(
+                            R.layout.item_community_post,
+                            row -> {
+                                cards.onBindViewHolder(
+                                        new CommunityPostAdapter.ViewHolder(row), index);
+                                String status =
+                                        "published".equals(p.getModerationStatus())
+                                                ? "Đã công khai"
+                                                : "hidden".equals(p.getModerationStatus())
+                                                        ? "Đã ẩn / từ chối"
+                                                        : "Chờ duyệt";
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_post_time,
+                                        status
+                                                + (p.getModerationReason() == null
+                                                        ? ""
+                                                        : "\nLý do: " + p.getModerationReason()));
+                                if (!"published".equals(p.getModerationStatus())) {
+                                    row.findViewById(R.id.btn_like)
+                                            .setVisibility(android.view.View.GONE);
+                                    row.findViewById(R.id.btn_comment)
+                                            .setVisibility(android.view.View.GONE);
+                                }
+                            }));
         }
-        if (page < pages) ui.button(ui.rows, "Tải thêm", () -> load(page + 1));
+        ui.rows(rows);
+        ui.more(page < pages, "Tải thêm", () -> load(page + 1));
         ui.ready(items.isEmpty());
     }
 }

@@ -10,8 +10,8 @@ import java.util.*;
 
 /** Approved mentors are discoverable even before they have observations for Top 8. */
 public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatActivity {
-    private MobileScreen ui;
-    private Button scholarshipButton;
+    private OriginalListScreen ui;
+    private TextView scholarshipButton;
     private EditText search;
     private String scholarship = "", title = "";
     private int page, pages, generation;
@@ -35,37 +35,36 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
                         : state.getString("scholarship_title", "");
         if (scholarship == null) scholarship = "";
         if (title == null) title = "";
-        ui = new MobileScreen(this, "Tìm mentor");
-        ui.text(
-                ui.footer,
-                "Chọn học bổng → mentor đã duyệt → gửi CV và giới thiệu. Mentor mới vẫn có thể nhận"
-                    + " hồ sơ; Top 8 chỉ dành cho mentor đủ dữ liệu xếp hạng.",
-                14);
-        scholarshipButton =
-                ui.button(
-                        ui.footer,
-                        title.isEmpty() ? "Chọn học bổng" : title,
-                        () -> chooseScholarship());
-        search = new EditText(this);
-        search.setSingleLine(true);
+        ui =
+                new OriginalListScreen(
+                        this,
+                        R.layout.activity_mentor_ranking,
+                        R.id.recycler_mentor_ranking,
+                        R.id.btn_back_mentor_ranking);
+        OriginalUi.replaceText(
+                findViewById(R.id.main),
+                getString(R.string.mentor_ranking_title),
+                "Mentor đã duyệt cho học bổng");
+        scholarshipButton = findViewById(R.id.tv_scholarship_ranking_title);
+        scholarshipButton.setText(title.isEmpty() ? "Chọn học bổng" : title);
+        scholarshipButton.setOnClickListener(v -> chooseScholarship());
+        findViewById(R.id.et_filter_scholarship).setOnClickListener(v -> chooseScholarship());
+        findViewById(R.id.btn_reset_scholarship).setOnClickListener(v -> chooseScholarship());
+        search = findViewById(R.id.et_filter_mentor);
         search.setHint("Tên hoặc @username mentor");
         if (state != null) search.setText(state.getString("search", ""));
-        ui.footer.addView(search);
-        ui.button(ui.footer, "Tìm kiếm", () -> load(1));
-        ui.button(
-                ui.footer,
-                "Xem Top 8",
-                () -> {
-                    if (scholarship.isEmpty()) {
-                        chooseScholarship();
-                        return;
-                    }
-                    startActivity(
-                            new Intent(this, MentorRankingActivity.class)
-                                    .putExtra(
-                                            MentorRankingActivity.EXTRA_SCHOLARSHIP_ID, scholarship)
-                                    .putExtra(MentorRankingActivity.EXTRA_SCHOLARSHIP_NAME, title));
+        search.setOnEditorActionListener(
+                (v, action, event) -> {
+                    load(1);
+                    return true;
                 });
+        findViewById(R.id.btn_reset_mentor)
+                .setOnClickListener(
+                        v -> {
+                            search.setText("");
+                            load(1);
+                        });
+        registerForContextMenu(scholarshipButton);
         if (scholarship.isEmpty())
             ui.failed("Chọn học bổng để tìm mentor đã được duyệt.", () -> chooseScholarship());
         else load(1);
@@ -135,7 +134,7 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
         if (n == 1) activeSearch = search.getText().toString().trim().replaceFirst("^@", "");
         if (n == 1) {
             mentors.clear();
-            ui.rows.removeAllViews();
+            ui.rows(new ArrayList<>());
         }
         active =
                 ApiUi.request(
@@ -158,25 +157,63 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
     }
 
     private void render() {
-        ui.rows.removeAllViews();
-        for (UserProfile m : mentors) {
-            LinearLayout row = ui.card();
-            ui.text(row, UsernameText.name(m.getFullName(), m.getUsername()), 20);
-            ui.text(row, m.getUniversity(), 14);
-            ui.text(row, m.getBio(), 14);
-            ui.text(row, "Đã duyệt cho học bổng này", 14);
-            ui.button(
-                    row,
-                    "Xem hồ sơ và đăng ký",
-                    () ->
-                            startActivity(
-                                    new Intent(this, MentorDetailActivity.class)
-                                            .putExtra("mentor_id", m.getId())
-                                            .putExtra("scholarship_id", scholarship)));
-        }
-        if (page < pages) ui.button(ui.rows, "Tải thêm mentor", () -> load(page + 1));
+        List<OriginalListScreen.Row> rows = new ArrayList<>();
+        for (UserProfile m : mentors)
+            rows.add(
+                    new OriginalListScreen.Row(
+                            R.layout.item_mentor_ranking_row,
+                            row -> {
+                                OriginalListScreen.text(row, R.id.tv_rank, "");
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_mentor_name,
+                                        UsernameText.name(m.getFullName(), m.getUsername()));
+                                for (int id :
+                                        new int[] {
+                                            R.id.tv_total,
+                                            R.id.tv_success_rate,
+                                            R.id.tv_avg_rating,
+                                            R.id.tv_completion_rate,
+                                            R.id.tv_response_rate
+                                        }) OriginalListScreen.text(row, id, "—");
+                                row.setOnClickListener(
+                                        v ->
+                                                startActivity(
+                                                        new Intent(this, MentorDetailActivity.class)
+                                                                .putExtra("mentor_id", m.getId())
+                                                                .putExtra(
+                                                                        "scholarship_id",
+                                                                        scholarship)
+                                                                .putExtra(
+                                                                        "scholarship_title",
+                                                                        title)));
+                            }));
+        ui.rows(rows);
+        ui.more(page < pages, "Tải thêm mentor", () -> load(page + 1));
         ui.ready(mentors.isEmpty());
-        if (mentors.isEmpty()) ui.state.setText("Chưa có mentor phù hợp cho học bổng này.");
+    }
+
+    @Override
+    public void onCreateContextMenu(
+            android.view.ContextMenu menu,
+            android.view.View v,
+            android.view.ContextMenu.ContextMenuInfo info) {
+        menu.add("Xem Top 8")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            if (scholarship.isEmpty()) chooseScholarship();
+                            else
+                                startActivity(
+                                        new Intent(this, MentorRankingActivity.class)
+                                                .putExtra(
+                                                        MentorRankingActivity.EXTRA_SCHOLARSHIP_ID,
+                                                        scholarship)
+                                                .putExtra(
+                                                        MentorRankingActivity
+                                                                .EXTRA_SCHOLARSHIP_NAME,
+                                                        title));
+                            return true;
+                        });
     }
 
     @Override

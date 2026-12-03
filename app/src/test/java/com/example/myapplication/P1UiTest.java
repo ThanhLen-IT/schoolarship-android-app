@@ -94,7 +94,7 @@ public class P1UiTest {
                                     ? json(
                                             409,
                                             "{\"success\":false,\"message\":\"Đã có minh chứng chờ"
-                                                + " duyệt\"}")
+                                                    + " duyệt\"}")
                                     : json(201, "{\"success\":true}");
                         }
                         if (p.startsWith("/api/mentoring/applications/mine"))
@@ -140,6 +140,7 @@ public class P1UiTest {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (!done.getAsBoolean() && System.nanoTime() < end) {
             Shadows.shadowOf(Looper.getMainLooper()).idle();
+            layoutActivities();
             Thread.sleep(10);
         }
         assertTrue("UI fixture timed out", done.getAsBoolean());
@@ -164,6 +165,23 @@ public class P1UiTest {
         if (root instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++)
                 inputs(((ViewGroup) root).getChildAt(i), out);
+    }
+
+    private void clickRow(View view) {
+        while (view != null && !view.hasOnClickListeners())
+            view = view.getParent() instanceof View ? (View) view.getParent() : null;
+        assertNotNull("A clickable original row is required", view);
+        view.performClick();
+    }
+
+    private void layoutActivities() {
+        for (ActivityController<?> c : controllers) {
+            View root = c.get().findViewById(android.R.id.content);
+            root.measure(
+                    View.MeasureSpec.makeMeasureSpec(393, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(852, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 393, 852);
+        }
     }
 
     @Test
@@ -215,35 +233,40 @@ public class P1UiTest {
                                 .putExtra("scholarship_title", "UIT Scholarship"));
         await(
                 () ->
-                        find(a.getWindow().getDecorView(), Button.class, "Xem hồ sơ và đăng ký")
+                        find(
+                                        a.getWindow().getDecorView(),
+                                        TextView.class,
+                                        UsernameText.name("New Mentor", "new_mentor"))
                                 != null);
-        find(a.getWindow().getDecorView(), Button.class, "Xem hồ sơ và đăng ký").performClick();
+        clickRow(
+                find(
+                        a.getWindow().getDecorView(),
+                        TextView.class,
+                        UsernameText.name("New Mentor", "new_mentor")));
         Intent next = Shadows.shadowOf(a).getNextStartedActivity();
         assertEquals("9", next.getStringExtra("mentor_id"));
         assertEquals("7", next.getStringExtra("scholarship_id"));
         MentorDetailActivity detail = open(MentorDetailActivity.class, next);
-        await(
-                () ->
-                        find(
-                                        detail.getWindow().getDecorView(),
-                                        Button.class,
-                                        "Gửi hồ sơ tới Mentor")
-                                != null);
-        find(detail.getWindow().getDecorView(), Button.class, "Gửi hồ sơ tới Mentor")
-                .performClick();
+        await(() -> detail.findViewById(R.id.btn_register_mentee).isEnabled());
+        detail.findViewById(R.id.btn_register_mentee).performClick();
+        MenteeRegistrationActivity form =
+                open(
+                        MenteeRegistrationActivity.class,
+                        Shadows.shadowOf(detail).getNextStartedActivity());
+        await(() -> form.findViewById(R.id.btn_submit_mentee_registration).isEnabled());
+        form.findViewById(R.id.btn_submit_mentee_registration).performClick();
         assertNull(applicationBody);
-        java.io.File cv = new java.io.File(detail.getCacheDir(), "p1-cv.pdf");
+        java.io.File cv = new java.io.File(form.getCacheDir(), "p1-cv.pdf");
         java.nio.file.Files.write(
                 cv.toPath(),
                 "%PDF-1.7\nfixture CV".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-        Field cvField = MentorDetailActivity.class.getDeclaredField("cv");
+        Field cvField = MenteeRegistrationActivity.class.getDeclaredField("cv");
         cvField.setAccessible(true);
-        cvField.set(detail, android.net.Uri.fromFile(cv));
-        find(detail.getWindow().getDecorView(), EditText.class, null)
+        cvField.set(form, android.net.Uri.fromFile(cv));
+        ((EditText) form.findViewById(R.id.et_self_introduction))
                 .setText("Giúp tôi chuẩn bị hồ sơ");
-        find(detail.getWindow().getDecorView(), Button.class, "Gửi hồ sơ tới Mentor")
-                .performClick();
-        await(detail::isFinishing);
+        form.findViewById(R.id.btn_submit_mentee_registration).performClick();
+        await(form::isFinishing);
         assertTrue(applicationBody.contains("name=\"cv\""));
         assertTrue(applicationBody.contains("name=\"mentor_id\""));
         assertTrue(applicationBody.contains("name=\"scholarship_id\""));
@@ -253,20 +276,20 @@ public class P1UiTest {
     @Test
     public void rejectedResultShowsReasonAndLinksToResubmission() throws Exception {
         MyApplicationsActivity a = open(MyApplicationsActivity.class, new Intent());
-        await(
-                () ->
-                        find(
-                                        a.getWindow().getDecorView(),
-                                        Button.class,
-                                        "Gửi lại minh chứng kết quả")
-                                != null);
-        assertNotNull(
-                find(
-                        a.getWindow().getDecorView(),
-                        TextView.class,
-                        "Minh chứng bị từ chối: Cần PDF rõ hơn"));
-        find(a.getWindow().getDecorView(), Button.class, "Gửi lại minh chứng kết quả")
-                .performClick();
+        await(() -> a.findViewById(R.id.tv_application_objective) != null);
+        TextView description = a.findViewById(R.id.tv_application_objective);
+        assertTrue(
+                description.getText().toString().contains("Minh chứng bị từ chối: Cần PDF rõ hơn"));
+        clickRow(description);
+        AlertDialog details = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        details.getButton(-1).performClick();
+        AlertDialog menu = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        int index = -1;
+        for (int i = 0; i < menu.getListView().getAdapter().getCount(); i++)
+            if ("Gửi lại minh chứng kết quả"
+                    .equals(menu.getListView().getAdapter().getItem(i).toString())) index = i;
+        assertTrue(index >= 0);
+        menu.getListView().performItemClick(null, index, index);
         Intent next = Shadows.shadowOf(a).getNextStartedActivity();
         assertEquals(SubmitOutcomeActivity.class.getName(), next.getComponent().getClassName());
         assertEquals("11", next.getStringExtra("application_id"));
@@ -286,6 +309,9 @@ public class P1UiTest {
         evidence.set(a, android.net.Uri.fromFile(pdf));
         failOutcome = true;
         find(a.getWindow().getDecorView(), Button.class, "Gửi minh chứng").performClick();
+        ((AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog())
+                .getButton(-1)
+                .performClick();
         await(
                 () ->
                         outcomeBody != null
@@ -298,7 +324,9 @@ public class P1UiTest {
         assertTrue(outcomeBody.contains("name=\"evidence_file\""));
         assertTrue(outcomeBody.contains("awarded"));
         failOutcome = false;
-        find(a.getWindow().getDecorView(), Button.class, "Gửi minh chứng").performClick();
+        ((AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog())
+                .getButton(-1)
+                .performClick();
         await(a::isFinishing);
         pdf.delete();
     }
