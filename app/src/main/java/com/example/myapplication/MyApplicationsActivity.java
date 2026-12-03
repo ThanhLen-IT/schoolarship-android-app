@@ -90,7 +90,6 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                             r.getData() == null ? Collections.emptyList() : r.getData();
                     applications.addAll(rows);
                     renderAll();
-                    ui.ready(rows.isEmpty());
                 },
                 m -> {
                     loading = false;
@@ -102,10 +101,12 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
         EditText search = findViewById(mentorMode ? R.id.et_mentee_search : R.id.et_app_search);
         String term = search.getText().toString().toLowerCase(Locale.ROOT);
         List<OriginalListScreen.Row> rows = new ArrayList<>();
-        int pending = 0, accepted = 0;
+        int pending = 0, accepted = 0, rejected = 0, total = 0;
         for (ApplicationData a : applications) {
             boolean mentor = "mentor".equals(a.viewer_role);
             if (mentorMode && !mentor) continue;
+            total++;
+            if ("rejected".equals(a.status)) rejected++;
             if ("pending".equals(a.status)) pending++;
             if (Arrays.asList("accepted", "in_progress", "completed").contains(a.status))
                 accepted++;
@@ -185,6 +186,39 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
         if (mentorMode) {
             ((TextView) findViewById(R.id.tv_count_pending)).setText(String.valueOf(pending));
             ((TextView) findViewById(R.id.tv_count_approved)).setText(String.valueOf(accepted));
+            ((TextView) findViewById(R.id.chip_filter_all)).setText("Tất cả (" + total + ")");
+            ((TextView) findViewById(R.id.chip_filter_pending))
+                    .setText("Chờ duyệt (" + pending + ")");
+            ((TextView) findViewById(R.id.chip_filter_approved))
+                    .setText("Đã nhận (" + accepted + ")");
+            ((TextView) findViewById(R.id.chip_filter_rejected))
+                    .setText("Từ chối (" + rejected + ")");
+        }
+        int[] chips =
+                mentorMode
+                        ? new int[] {
+                            R.id.chip_filter_all,
+                            R.id.chip_filter_pending,
+                            R.id.chip_filter_approved,
+                            R.id.chip_filter_rejected
+                        }
+                        : new int[] {
+                            R.id.filter_all,
+                            R.id.filter_pending,
+                            R.id.filter_accepted,
+                            R.id.filter_rejected
+                        };
+        String[] keys = {"all", "pending", "accepted", "rejected"};
+        for (int i = 0; i < chips.length; i++) {
+            boolean selected = filter.equals(keys[i]);
+            TextView chip = findViewById(chips[i]);
+            chip.setBackgroundResource(
+                    selected
+                            ? R.drawable.bg_welcome_button_primary
+                            : R.drawable.bg_welcome_button_secondary);
+            chip.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(
+                            this, selected ? android.R.color.white : R.color.color_text_primary));
         }
         ui.rows(rows);
         ui.ready(rows.isEmpty());

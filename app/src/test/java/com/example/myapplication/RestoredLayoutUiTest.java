@@ -82,7 +82,7 @@ public class RestoredLayoutUiTest {
                                     failMessage ? 503 : 201,
                                     failMessage
                                             ? "{\"success\":false,\"message\":\"Mất kết nối thử"
-                                                  + " nghiệm\"}"
+                                                    + " nghiệm\"}"
                                             : "{\"success\":true}");
                         }
                         if (path.startsWith("/api/chat/conversations/11/messages"))
@@ -220,6 +220,12 @@ public class RestoredLayoutUiTest {
                 "Sinh viên minh họa",
                 ((TextView) a.findViewById(R.id.tv_mentee_name)).getText().toString());
         assertEquals("1", ((TextView) a.findViewById(R.id.tv_count_pending)).getText().toString());
+        assertEquals(
+                "Tất cả (1)",
+                ((TextView) a.findViewById(R.id.chip_filter_all)).getText().toString());
+        assertEquals(
+                "Chờ duyệt (1)",
+                ((TextView) a.findViewById(R.id.chip_filter_pending)).getText().toString());
         capture(a, "mentee-management");
     }
 

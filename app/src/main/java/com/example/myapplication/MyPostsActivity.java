@@ -30,7 +30,20 @@ public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
                                         new android.content.Intent(
                                                 this, CreatePostActivity.class)));
         ((android.widget.EditText) findViewById(R.id.et_community_search))
-                .setHint("Bài viết của tôi");
+                .setHint("Tìm bài viết của tôi");
+        ((android.widget.EditText) findViewById(R.id.et_community_search))
+                .addTextChangedListener(
+                        new android.text.TextWatcher() {
+                            public void beforeTextChanged(
+                                    CharSequence s, int start, int count, int after) {}
+
+                            public void onTextChanged(
+                                    CharSequence s, int start, int before, int count) {
+                                render();
+                            }
+
+                            public void afterTextChanged(android.text.Editable s) {}
+                        });
     }
 
     @Override
@@ -77,6 +90,16 @@ public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
         for (int i = 0; i < items.size(); i++) {
             final int index = i;
             CommunityPost p = items.get(i);
+            String term =
+                    ((android.widget.EditText) findViewById(R.id.et_community_search))
+                            .getText()
+                            .toString()
+                            .toLowerCase(java.util.Locale.ROOT);
+            if (!((p.getTitle() == null ? "" : p.getTitle())
+                            + " "
+                            + (p.getRawContent() == null ? "" : p.getRawContent()))
+                    .toLowerCase(java.util.Locale.ROOT)
+                    .contains(term)) continue;
             rows.add(
                     new OriginalListScreen.Row(
                             R.layout.item_community_post,
@@ -106,6 +129,6 @@ public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
         }
         ui.rows(rows);
         ui.more(page < pages, "Tải thêm", () -> load(page + 1));
-        ui.ready(items.isEmpty());
+        ui.ready(rows.isEmpty());
     }
 }
