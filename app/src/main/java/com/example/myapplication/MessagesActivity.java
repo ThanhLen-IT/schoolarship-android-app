@@ -6,7 +6,7 @@ import android.os.Bundle;
 import java.util.*;
 
 public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
-    private MobileScreen ui;
+    private OriginalListScreen ui;
     private int page = 0, pages = 0;
     private boolean loading, refreshPending;
     private final RealtimeClient.Listener realtime =
@@ -34,8 +34,25 @@ public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        ui = new MobileScreen(this, "Tin nhắn");
-        ui.button(ui.footer, "Làm mới", () -> load(1));
+        ui =
+                new OriginalListScreen(
+                        this, R.layout.activity_messages, R.id.recycler_conversations, 0);
+        findViewById(R.id.recycler_contact_avatars).setVisibility(android.view.View.GONE);
+        findViewById(R.id.iv_header_avatar)
+                .setOnClickListener(
+                        v -> startActivity(new Intent(this, PersonalProfileActivity.class)));
+        android.widget.EditText search = findViewById(R.id.et_messages_search);
+        search.addTextChangedListener(
+                new android.text.TextWatcher() {
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
+
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        render();
+                    }
+
+                    public void afterTextChanged(android.text.Editable s) {}
+                });
     }
 
     private retrofit2.Call<ApiResponse<List<MobileData.Conversation>>> request;
@@ -80,25 +97,46 @@ public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
     }
 
     private void render() {
-        ui.rows.removeAllViews();
+        String term =
+                ((android.widget.EditText) findViewById(R.id.et_messages_search))
+                        .getText()
+                        .toString()
+                        .toLowerCase(java.util.Locale.ROOT);
+        List<OriginalListScreen.Row> rows = new ArrayList<>();
         for (MobileData.Conversation c : items) {
-            android.widget.LinearLayout row = ui.card();
-            ui.text(
-                    row,
-                    c.peer_name + (c.unread_count > 0 ? " · " + c.unread_count + " chưa đọc" : ""),
-                    18);
-            ui.text(row, c.last_message, 14);
-            ui.button(
-                    row,
-                    "Mở trò chuyện",
-                    () ->
-                            startActivity(
-                                    new Intent(this, ChatDetailActivity.class)
-                                            .putExtra("conversation_id", c.id)
-                                            .putExtra(EXTRA_NAME, c.peer_name)));
+            if (c.peer_name == null
+                    || !c.peer_name.toLowerCase(java.util.Locale.ROOT).contains(term)) continue;
+            rows.add(
+                    new OriginalListScreen.Row(
+                            R.layout.item_conversation,
+                            row -> {
+                                OriginalListScreen.text(row, R.id.tv_conv_name, c.peer_name);
+                                OriginalListScreen.text(row, R.id.tv_conv_preview, c.last_message);
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_conv_time,
+                                        OriginalUi.date(c.last_message_at, "HH:mm"));
+                                RemoteImage.show(
+                                        row.findViewById(R.id.iv_conv_avatar), c.avatar_url);
+                                row.findViewById(R.id.view_conv_online_dot)
+                                        .setVisibility(android.view.View.GONE);
+                                row.findViewById(R.id.view_unread_dot)
+                                        .setVisibility(
+                                                c.unread_count > 0
+                                                        ? android.view.View.VISIBLE
+                                                        : android.view.View.GONE);
+                                row.setOnClickListener(
+                                        v ->
+                                                startActivity(
+                                                        new Intent(this, ChatDetailActivity.class)
+                                                                .putExtra("conversation_id", c.id)
+                                                                .putExtra(
+                                                                        EXTRA_NAME, c.peer_name)));
+                            }));
         }
-        if (page < pages) ui.button(ui.rows, "Tải thêm", () -> load(page + 1));
-        ui.ready(items.isEmpty());
+        ui.rows(rows);
+        ui.more(page < pages, "Tải thêm", () -> load(page + 1));
+        ui.ready(rows.isEmpty());
     }
 
     static final String EXTRA_NAME = "peer_name";

@@ -6,14 +6,68 @@ import android.widget.*;
 import java.util.*;
 
 public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActivity {
-    private MobileScreen ui;
+    private OriginalListScreen ui;
+    private final List<ApplicationData> applications = new ArrayList<>();
+    private String filter = "all";
+    private boolean mentorMode;
     private boolean loading;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        ui = new MobileScreen(this, "Hồ sơ mentoring");
-        ui.button(ui.footer, "Làm mới", () -> load());
+        mentorMode = this instanceof MenteeManagementActivity;
+        ui =
+                new OriginalListScreen(
+                        this,
+                        mentorMode
+                                ? R.layout.activity_mentee_management
+                                : R.layout.activity_my_applications,
+                        mentorMode
+                                ? R.id.recycler_mentee_applications
+                                : R.id.recycler_my_applications,
+                        mentorMode ? R.id.btn_back_mentee_mgmt : R.id.btn_back_my_applications);
+        findViewById(R.id.btn_notifications)
+                .setOnClickListener(
+                        v ->
+                                startActivity(
+                                        new android.content.Intent(
+                                                this, NotificationsActivity.class)));
+        int[] chips =
+                mentorMode
+                        ? new int[] {
+                            R.id.chip_filter_all,
+                            R.id.chip_filter_pending,
+                            R.id.chip_filter_approved,
+                            R.id.chip_filter_rejected
+                        }
+                        : new int[] {
+                            R.id.filter_all,
+                            R.id.filter_pending,
+                            R.id.filter_accepted,
+                            R.id.filter_rejected
+                        };
+        String[] keys = {"all", "pending", "accepted", "rejected"};
+        for (int i = 0; i < chips.length; i++) {
+            String key = keys[i];
+            findViewById(chips[i])
+                    .setOnClickListener(
+                            v -> {
+                                filter = key;
+                                renderAll();
+                            });
+        }
+        EditText search = findViewById(mentorMode ? R.id.et_mentee_search : R.id.et_app_search);
+        search.addTextChangedListener(
+                new android.text.TextWatcher() {
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
+
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        renderAll();
+                    }
+
+                    public void afterTextChanged(android.text.Editable s) {}
+                });
     }
 
     @Override
@@ -31,11 +85,11 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                 ApiClient.getApiService().myApplications(ApiUi.bearer(this)),
                 r -> {
                     loading = false;
-                    ui.rows.removeAllViews();
+                    applications.clear();
                     List<ApplicationData> rows =
                             r.getData() == null ? Collections.emptyList() : r.getData();
-                    for (ApplicationData a : rows) render(a);
-                    ui.ready(rows.isEmpty());
+                    applications.addAll(rows);
+                    renderAll();
                 },
                 m -> {
                     loading = false;
@@ -43,32 +97,170 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                 });
     }
 
-    private void render(ApplicationData a) {
-        LinearLayout row = ui.card();
+    private void renderAll() {
+        EditText search = findViewById(mentorMode ? R.id.et_mentee_search : R.id.et_app_search);
+        String term = search.getText().toString().toLowerCase(Locale.ROOT);
+        List<OriginalListScreen.Row> rows = new ArrayList<>();
+        int pending = 0, accepted = 0, rejected = 0, total = 0;
+        for (ApplicationData a : applications) {
+            boolean mentor = "mentor".equals(a.viewer_role);
+            if (mentorMode && !mentor) continue;
+            total++;
+            if ("rejected".equals(a.status)) rejected++;
+            if ("pending".equals(a.status)) pending++;
+            if (Arrays.asList("accepted", "in_progress", "completed").contains(a.status))
+                accepted++;
+            if (!"all".equals(filter)
+                    && !("accepted".equals(filter)
+                            ? Arrays.asList("accepted", "in_progress", "completed")
+                                    .contains(a.status)
+                            : filter.equals(a.status))) continue;
+            String name = mentor ? a.mentee_name : a.mentor_name;
+            if (!((name == null ? "" : name) + " " + a.scholarship_title)
+                    .toLowerCase(Locale.ROOT)
+                    .contains(term)) continue;
+            rows.add(
+                    new OriginalListScreen.Row(
+                            mentorMode
+                                    ? R.layout.item_mentee_application
+                                    : R.layout.item_my_application,
+                            row -> {
+                                if (mentorMode) {
+                                    OriginalListScreen.text(
+                                            row,
+                                            R.id.tv_avatar_initials,
+                                            name == null || name.isEmpty()
+                                                    ? "?"
+                                                    : name.substring(0, 1));
+                                    OriginalListScreen.text(row, R.id.tv_mentee_name, name);
+                                    OriginalListScreen.text(row, R.id.tv_mentee_university, "");
+                                    OriginalListScreen.text(row, R.id.tv_status_badge, a.label());
+                                    OriginalListScreen.text(
+                                            row, R.id.tv_scholarship_pill, a.scholarship_title);
+                                    OriginalListScreen.text(
+                                            row, R.id.tv_mentee_description, a.introduction);
+                                    row.findViewById(R.id.btn_view_full_profile)
+                                            .setOnClickListener(v -> actions(a));
+                                    row.findViewById(R.id.layout_card_actions)
+                                            .setVisibility(
+                                                    "pending".equals(a.status)
+                                                            ? android.view.View.VISIBLE
+                                                            : android.view.View.GONE);
+                                    row.findViewById(R.id.btn_card_approve)
+                                            .setOnClickListener(v -> progress(a, "accept"));
+                                    row.findViewById(R.id.btn_card_reject)
+                                            .setOnClickListener(v -> progress(a, "reject"));
+                                } else {
+                                    RemoteImage.show(row.findViewById(R.id.iv_mentor_avatar), null);
+                                    OriginalListScreen.text(row, R.id.tv_mentor_name, name);
+                                    OriginalListScreen.text(
+                                            row, R.id.tv_mentor_org, a.scholarship_title);
+                                    OriginalListScreen.text(
+                                            row,
+                                            R.id.tv_application_date,
+                                            OriginalUi.date(a.created_at, "dd/MM/yyyy"));
+                                    OriginalListScreen.text(
+                                            row, R.id.tv_app_status_label, a.label());
+                                    OriginalListScreen.text(
+                                            row, R.id.tv_application_objective, description(a));
+                                    row.findViewById(R.id.btn_primary_action)
+                                            .setVisibility(android.view.View.VISIBLE);
+                                    row.findViewById(R.id.btn_primary_action)
+                                            .setOnClickListener(
+                                                    v ->
+                                                            MobileForms.chat(
+                                                                    this,
+                                                                    mentor
+                                                                            ? a.mentee_id
+                                                                            : a.mentor_id));
+                                    row.findViewById(R.id.btn_rate_mentor)
+                                            .setVisibility(
+                                                    !mentor && "completed".equals(a.status)
+                                                            ? android.view.View.VISIBLE
+                                                            : android.view.View.GONE);
+                                    row.findViewById(R.id.btn_rate_mentor)
+                                            .setOnClickListener(v -> rate(a));
+                                }
+                                row.setOnClickListener(v -> actions(a));
+                            }));
+        }
+        if (mentorMode) {
+            ((TextView) findViewById(R.id.tv_count_pending)).setText(String.valueOf(pending));
+            ((TextView) findViewById(R.id.tv_count_approved)).setText(String.valueOf(accepted));
+            ((TextView) findViewById(R.id.chip_filter_all)).setText("Tất cả (" + total + ")");
+            ((TextView) findViewById(R.id.chip_filter_pending))
+                    .setText("Chờ duyệt (" + pending + ")");
+            ((TextView) findViewById(R.id.chip_filter_approved))
+                    .setText("Đã nhận (" + accepted + ")");
+            ((TextView) findViewById(R.id.chip_filter_rejected))
+                    .setText("Từ chối (" + rejected + ")");
+        }
+        int[] chips =
+                mentorMode
+                        ? new int[] {
+                            R.id.chip_filter_all,
+                            R.id.chip_filter_pending,
+                            R.id.chip_filter_approved,
+                            R.id.chip_filter_rejected
+                        }
+                        : new int[] {
+                            R.id.filter_all,
+                            R.id.filter_pending,
+                            R.id.filter_accepted,
+                            R.id.filter_rejected
+                        };
+        String[] keys = {"all", "pending", "accepted", "rejected"};
+        for (int i = 0; i < chips.length; i++) {
+            boolean selected = filter.equals(keys[i]);
+            TextView chip = findViewById(chips[i]);
+            chip.setBackgroundResource(
+                    selected
+                            ? R.drawable.bg_welcome_button_primary
+                            : R.drawable.bg_welcome_button_secondary);
+            chip.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(
+                            this, selected ? android.R.color.white : R.color.color_text_primary));
+        }
+        ui.rows(rows);
+        ui.ready(rows.isEmpty());
+    }
+
+    private String description(ApplicationData a) {
+        String text = a.introduction == null ? "" : a.introduction;
+        if (!"completed".equals(a.status)) return text;
+        if ("awarded".equals(a.scholarship_outcome) || "not_awarded".equals(a.scholarship_outcome))
+            return text
+                    + "\nAdmin đã xác nhận: "
+                    + ("awarded".equals(a.scholarship_outcome)
+                            ? "Đạt học bổng"
+                            : "Không đạt học bổng");
+        if ("pending".equals(a.outcome_submission_status))
+            return text + "\nĐã gửi minh chứng, chờ admin duyệt.";
+        if ("rejected".equals(a.outcome_submission_status))
+            return text + "\nMinh chứng bị từ chối: " + a.outcome_review_note;
+        return text + "\nChưa gửi minh chứng kết quả.";
+    }
+
+    private void actions(ApplicationData a) {
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        java.util.function.BiConsumer<String, Runnable> add =
+                (label, run) -> {
+                    labels.add(label);
+                    actions.add(run);
+                };
         boolean mentor = "mentor".equals(a.viewer_role);
-        ui.text(row, a.scholarship_title, 20);
-        ui.text(
-                row,
-                (mentor ? "Mentee: " + a.mentee_name : "Mentor: " + a.mentor_name)
-                        + " · "
-                        + a.label(),
-                16);
-        ui.text(row, a.introduction, 14);
-        ui.button(row, "Xem CV", () -> MobileFiles.openCv(this, a.id));
-        ui.button(
-                row,
-                "Trò chuyện",
-                () -> MobileForms.chat(this, mentor ? a.mentee_id : a.mentor_id));
+        add.accept("Xem CV", () -> MobileFiles.openCv(this, a.id));
+        add.accept("Trò chuyện", () -> MobileForms.chat(this, mentor ? a.mentee_id : a.mentor_id));
         if (mentor && "pending".equals(a.status)) {
-            ui.button(row, "Chấp nhận", () -> progress(a, "accept"));
-            ui.button(row, "Từ chối", () -> progress(a, "reject"));
+            add.accept("Chấp nhận", () -> progress(a, "accept"));
+            add.accept("Từ chối", () -> progress(a, "reject"));
         }
         if (mentor && "accepted".equals(a.status))
-            ui.button(row, "Bắt đầu mentoring", () -> progress(a, "start"));
+            add.accept("Bắt đầu mentoring", () -> progress(a, "start"));
         if (!mentor && "in_progress".equals(a.status)) {
-            ui.button(row, "Xác nhận hoàn thành", () -> progress(a, "complete"));
-            ui.button(
-                    row,
+            add.accept("Xác nhận hoàn thành", () -> progress(a, "complete"));
+            add.accept(
                     "Gửi yêu cầu hỗ trợ",
                     () ->
                             MobileForms.input(
@@ -89,33 +281,13 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                                                     m -> ApiUi.error(this, m))));
         }
         if ("in_progress".equals(a.status) || "completed".equals(a.status))
-            ui.button(row, "Các yêu cầu hỗ trợ", () -> requests(a));
-        if ("completed".equals(a.status)) {
+            add.accept("Các yêu cầu hỗ trợ", () -> requests(a));
+        if (!mentor && "completed".equals(a.status)) {
             boolean verified =
                     "awarded".equals(a.scholarship_outcome)
                             || "not_awarded".equals(a.scholarship_outcome);
-            if (verified)
-                ui.text(
-                        row,
-                        "Admin đã xác nhận: "
-                                + ("awarded".equals(a.scholarship_outcome)
-                                        ? "Đạt học bổng"
-                                        : "Không đạt học bổng"),
-                        16);
-            else if ("pending".equals(a.outcome_submission_status))
-                ui.text(row, "Kết quả học bổng: Đã gửi minh chứng, chờ admin duyệt.", 14);
-            else if ("rejected".equals(a.outcome_submission_status))
-                ui.text(
-                        row,
-                        "Minh chứng bị từ chối: "
-                                + (a.outcome_review_note == null
-                                        ? "Vui lòng bổ sung."
-                                        : a.outcome_review_note),
-                        14);
-            else ui.text(row, "Kết quả học bổng: Chưa gửi minh chứng.", 14);
-            if (!mentor && !verified && !"pending".equals(a.outcome_submission_status))
-                ui.button(
-                        row,
+            if (!verified && !"pending".equals(a.outcome_submission_status))
+                add.accept(
                         "rejected".equals(a.outcome_submission_status)
                                 ? "Gửi lại minh chứng kết quả"
                                 : "Báo cáo kết quả học bổng",
@@ -124,38 +296,36 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                                         new android.content.Intent(
                                                         this, SubmitOutcomeActivity.class)
                                                 .putExtra("application_id", a.id)));
-            if (!mentor && a.outcome_submission_id != null)
-                ui.button(
-                        row,
+            if (a.outcome_submission_id != null)
+                add.accept(
                         "Xem minh chứng kết quả đã gửi",
                         () -> MobileFiles.openOutcome(this, a.outcome_submission_id));
+            add.accept("Đánh giá Mentor", () -> rate(a));
         }
-        if (!mentor && "completed".equals(a.status))
-            ui.button(
-                    row,
-                    "Đánh giá Mentor",
-                    () ->
-                            new androidx.appcompat.app.AlertDialog.Builder(this)
-                                    .setTitle("Chọn số sao")
-                                    .setItems(
-                                            new String[] {
-                                                "1 sao", "2 sao", "3 sao", "4 sao", "5 sao"
-                                            },
-                                            (d, n) -> {
-                                                Map<String, Object> body = new HashMap<>();
-                                                body.put("application_id", a.id);
-                                                body.put("rating", n + 1);
-                                                ApiUi.request(
-                                                        this,
-                                                        ApiClient.getApiService()
-                                                                .review(
-                                                                        ApiUi.bearer(this),
-                                                                        a.mentor_id,
-                                                                        body),
-                                                        r -> ApiUi.error(this, "Đã gửi đánh giá."),
-                                                        m -> ApiUi.error(this, m));
-                                            })
-                                    .show());
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(a.scholarship_title == null ? "Hồ sơ mentoring" : a.scholarship_title)
+                .setMessage(description(a))
+                .setPositiveButton(
+                        "Thao tác",
+                        (d, w) ->
+                                new androidx.appcompat.app.AlertDialog.Builder(this)
+                                        .setTitle("Thao tác hồ sơ")
+                                        .setItems(
+                                                labels.toArray(new String[0]),
+                                                (dialog, n) -> actions.get(n).run())
+                                        .show())
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
+
+    private void rate(ApplicationData a) {
+        startActivity(
+                new android.content.Intent(this, MentorReviewActivity.class)
+                        .putExtra("application_id", a.id)
+                        .putExtra("mentor_id", a.mentor_id)
+                        .putExtra(MentorReviewActivity.EXTRA_MENTOR_NAME, a.mentor_name)
+                        .putExtra(
+                                MentorReviewActivity.EXTRA_SCHOLARSHIP_NAME, a.scholarship_title));
     }
 
     private void progress(ApplicationData a, String action) {
