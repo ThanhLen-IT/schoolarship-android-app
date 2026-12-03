@@ -108,6 +108,40 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Username Field -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:text="@string/signup_username_label"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp"
+            android:textAppearance="@style/TextAppearance.App.Body" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            style="@style/Widget.App.TextInputLayout"
+            app:boxBackgroundColor="@color/color_surface">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_signup_username"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="@string/signup_username_hint"
+                android:inputType="textNoSuggestions"
+                android:autofillHints="username"
+
+                android:maxLength="31"
+                android:singleLine="true"
+                android:textColor="@color/color_text_primary"
+                android:textColorHint="@color/color_text_hint"
+                android:textSize="15sp"
+                android:textAppearance="@style/TextAppearance.App.Body" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- Section D: Email Field -->
         <TextView
             android:layout_width="match_parent"
