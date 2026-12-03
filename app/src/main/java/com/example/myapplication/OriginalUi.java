@@ -47,4 +47,23 @@ final class OriginalUi {
         a.findViewById(R.id.iv_profile_verified)
                 .setVisibility(u.isVerifiedMentor() ? View.VISIBLE : View.GONE);
     }
+
+    static String date(String raw, String pattern) {
+        if (raw == null || raw.isEmpty()) return "";
+        for (String source :
+                new String[] {"yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX"}) {
+            try {
+                java.text.SimpleDateFormat parser =
+                        new java.text.SimpleDateFormat(source, java.util.Locale.ROOT);
+                parser.setLenient(false);
+                java.util.Date value = parser.parse(raw);
+                java.text.SimpleDateFormat format =
+                        new java.text.SimpleDateFormat(pattern, java.util.Locale.ROOT);
+                format.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+                return format.format(value);
+            } catch (java.text.ParseException ignored) {
+            }
+        }
+        return raw;
+    }
 }

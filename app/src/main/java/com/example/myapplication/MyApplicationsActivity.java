@@ -154,7 +154,9 @@ public class MyApplicationsActivity extends androidx.appcompat.app.AppCompatActi
                                     OriginalListScreen.text(
                                             row, R.id.tv_mentor_org, a.scholarship_title);
                                     OriginalListScreen.text(
-                                            row, R.id.tv_application_date, a.created_at);
+                                            row,
+                                            R.id.tv_application_date,
+                                            OriginalUi.date(a.created_at, "dd/MM/yyyy"));
                                     OriginalListScreen.text(
                                             row, R.id.tv_app_status_label, a.label());
                                     OriginalListScreen.text(

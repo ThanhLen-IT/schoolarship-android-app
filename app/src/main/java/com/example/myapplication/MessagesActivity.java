@@ -112,7 +112,10 @@ public class MessagesActivity extends androidx.appcompat.app.AppCompatActivity {
                             row -> {
                                 OriginalListScreen.text(row, R.id.tv_conv_name, c.peer_name);
                                 OriginalListScreen.text(row, R.id.tv_conv_preview, c.last_message);
-                                OriginalListScreen.text(row, R.id.tv_conv_time, c.last_message_at);
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_conv_time,
+                                        OriginalUi.date(c.last_message_at, "HH:mm"));
                                 RemoteImage.show(
                                         row.findViewById(R.id.iv_conv_avatar), c.avatar_url);
                                 row.findViewById(R.id.view_conv_online_dot)

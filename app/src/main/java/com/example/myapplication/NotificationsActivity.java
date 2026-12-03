@@ -114,7 +114,10 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                                                 + (n.content == null || n.content.isEmpty()
                                                         ? ""
                                                         : "\n" + n.content));
-                                OriginalListScreen.text(row, R.id.tv_notif_timestamp, n.created_at);
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_notif_timestamp,
+                                        OriginalUi.date(n.created_at, "dd/MM/yyyy HH:mm"));
                                 row.findViewById(R.id.view_unread_dot)
                                         .setVisibility(
                                                 n.is_read

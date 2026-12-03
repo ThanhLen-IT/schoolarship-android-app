@@ -171,7 +171,10 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
                                     : R.layout.item_chat_incoming,
                             row -> {
                                 OriginalListScreen.text(row, R.id.tv_message_text, m.message);
-                                OriginalListScreen.text(row, R.id.tv_message_time, m.created_at);
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_message_time,
+                                        OriginalUi.date(m.created_at, "HH:mm"));
                             }));
         }
         ui.rows(rows);

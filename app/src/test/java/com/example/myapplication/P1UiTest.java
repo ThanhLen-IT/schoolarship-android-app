@@ -283,6 +283,7 @@ public class P1UiTest {
         clickRow(description);
         AlertDialog details = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         details.getButton(-1).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
         AlertDialog menu = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         int index = -1;
         for (int i = 0; i < menu.getListView().getAdapter().getCount(); i++)
@@ -309,17 +310,11 @@ public class P1UiTest {
         evidence.set(a, android.net.Uri.fromFile(pdf));
         failOutcome = true;
         find(a.getWindow().getDecorView(), Button.class, "Gửi minh chứng").performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
         ((AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog())
                 .getButton(-1)
                 .performClick();
-        await(
-                () ->
-                        outcomeBody != null
-                                && find(
-                                                a.getWindow().getDecorView(),
-                                                Button.class,
-                                                "Gửi minh chứng")
-                                        != null);
+        await(() -> outcomeBody != null && a.findViewById(R.id.btn_submit_document).isEnabled());
         assertFalse(a.isFinishing());
         assertTrue(outcomeBody.contains("name=\"evidence_file\""));
         assertTrue(outcomeBody.contains("awarded"));
