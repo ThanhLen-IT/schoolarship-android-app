@@ -55,6 +55,15 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
         holder.tvCommentCount.setText(String.valueOf(post.getCommentCount()));
         holder.tvShareCount.setText(String.valueOf(post.getShareCount()));
 
+        // Click Avatar or Author Name -> Open PersonalProfileActivity in Visitor Profile Mode
+        View.OnClickListener openVisitorProfileListener = v -> {
+            android.content.Intent intent = new android.content.Intent(v.getContext(), PersonalProfileActivity.class);
+            intent.putExtra(PersonalProfileActivity.EXTRA_IS_SELF_PROFILE, false);
+            v.getContext().startActivity(intent);
+        };
+        holder.ivAvatar.setOnClickListener(openVisitorProfileListener);
+        holder.tvAuthorName.setOnClickListener(openVisitorProfileListener);
+
         updateLikeIconState(holder, post.isLiked());
         updateSaveIconState(holder, post.isSaved());
 
@@ -67,15 +76,23 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
             updateLikeIconState(holder, newLiked);
         });
 
-        // Comment click
-        holder.btnComment.setOnClickListener(v -> 
-            Toast.makeText(v.getContext(), "Comment on post by " + post.getAuthorName(), Toast.LENGTH_SHORT).show()
-        );
+        // Comment click -> Show Comments Bottom Sheet
+        holder.btnComment.setOnClickListener(v -> {
+            if (v.getContext() instanceof androidx.fragment.app.FragmentActivity) {
+                androidx.fragment.app.FragmentActivity activity = (androidx.fragment.app.FragmentActivity) v.getContext();
+                CommentsBottomSheet bottomSheet = CommentsBottomSheet.newInstance(post);
+                bottomSheet.show(activity.getSupportFragmentManager(), "comments_sheet");
+            }
+        });
 
-        // Share click
-        holder.btnShare.setOnClickListener(v -> 
-            Toast.makeText(v.getContext(), "Share post by " + post.getAuthorName(), Toast.LENGTH_SHORT).show()
-        );
+        // Share click -> Show Share Bottom Sheet
+        holder.btnShare.setOnClickListener(v -> {
+            if (v.getContext() instanceof androidx.fragment.app.FragmentActivity) {
+                androidx.fragment.app.FragmentActivity activity = (androidx.fragment.app.FragmentActivity) v.getContext();
+                ShareBottomSheet bottomSheet = ShareBottomSheet.newInstance(post);
+                bottomSheet.show(activity.getSupportFragmentManager(), "share_sheet");
+            }
+        });
 
         // Bookmark click
         holder.btnBookmark.setOnClickListener(v -> {
@@ -85,10 +102,12 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
             Toast.makeText(v.getContext(), newSaved ? "Post saved" : "Post removed from saved", Toast.LENGTH_SHORT).show();
         });
 
-        // Connect with mentor
-        holder.layoutConnectMentor.setOnClickListener(v -> 
-            Toast.makeText(v.getContext(), "Connecting with mentor for " + post.getAuthorName(), Toast.LENGTH_SHORT).show()
-        );
+        // Connect with mentor -> Open PersonalProfileActivity in Visitor Profile Mode
+        holder.layoutConnectMentor.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent(v.getContext(), PersonalProfileActivity.class);
+            intent.putExtra(PersonalProfileActivity.EXTRA_IS_SELF_PROFILE, false);
+            v.getContext().startActivity(intent);
+        });
 
         // Post menu
         holder.btnMenu.setOnClickListener(v -> 

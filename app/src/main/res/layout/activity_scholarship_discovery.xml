@@ -87,105 +87,240 @@
             android:src="@drawable/map"
             android:contentDescription="@string/world_map_desc" />
 
-        <!-- 4. Full-Width Dropdown Filter (Country) -->
-        <LinearLayout
-            android:id="@+id/layout_full_filter"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_input_field"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
-
-            <TextView
-                android:id="@+id/tv_selected_country"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Tất cả quốc gia"
-                android:textColor="@color/color_text_primary"
-                android:textSize="13sp"
-                android:textAppearance="@style/TextAppearance.App.Body" />
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_chevron_right"
-                android:rotation="90"
-                android:contentDescription="@string/world_map_desc" />
-        </LinearLayout>
-
-        <!-- 5. Four Compact Filter Controls -->
+        <!-- 4. Filter Row 1 (Top 3 Equal Filters: Country, Program Type, Level) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="8dp"
+            android:orientation="horizontal"
+            android:weightSum="3">
 
-            <TextView
-                android:id="@+id/btn_filter_level"
-                android:ellipsize="end"
+            <!-- 1. Country Filter -->
+            <LinearLayout
+                android:id="@+id/layout_full_filter"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
                 android:background="@drawable/bg_input_field"
                 android:gravity="center"
-                android:text="@string/filter_level"
-                android:textColor="@color/color_text_primary"
-                android:textSize="11sp"
-                android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.App.Body" />
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:clickable="true"
+                android:focusable="true">
 
-            <TextView
-                android:id="@+id/btn_filter_field"
+                <TextView
+                    android:id="@+id/tv_selected_country"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="Tất cả quốc gia"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.App.Body" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:rotation="90"
+                    android:contentDescription="@string/world_map_desc" />
+            </LinearLayout>
+
+            <!-- 2. Program Type Filter -->
+            <LinearLayout
+                android:id="@+id/layout_program_type_filter"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
                 android:layout_marginStart="2dp"
                 android:layout_marginEnd="2dp"
                 android:background="@drawable/bg_input_field"
                 android:gravity="center"
-                android:text="@string/filter_field"
-                android:textColor="@color/color_text_primary"
-                android:textSize="11sp"
-                android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.App.Body" />
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:clickable="true"
+                android:focusable="true">
 
-            <TextView
-                android:id="@+id/btn_filter_funding"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_weight="1"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="2dp"
-                android:background="@drawable/bg_input_field"
-                android:gravity="center"
-                android:text="@string/filter_funding"
-                android:textColor="@color/color_text_primary"
-                android:textSize="11sp"
-                android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.App.Body" />
+                <TextView
+                    android:id="@+id/tv_selected_program_type"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="Loại chương trình"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.App.Body" />
 
-            <TextView
-                android:id="@+id/btn_filter_deadline"
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:rotation="90"
+                    android:contentDescription="@string/world_map_desc" />
+            </LinearLayout>
+
+            <!-- 3. Degree Level Filter -->
+            <LinearLayout
+                android:id="@+id/layout_filter_level"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:background="@drawable/bg_input_field"
                 android:gravity="center"
-                android:text="@string/filter_deadline"
-                android:textColor="@color/color_text_primary"
-                android:textSize="11sp"
-                android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.App.Body" />
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/btn_filter_level"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/filter_level"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.App.Body" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:rotation="90"
+                    android:contentDescription="@string/filter_level" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Filter Row 2 (Bottom 3 Equal Filters) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal"
+            android:weightSum="3">
+
+            <!-- 4. Ngành học -->
+            <LinearLayout
+                android:id="@+id/layout_filter_field"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_input_field"
+                android:gravity="center"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/btn_filter_field"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/filter_field"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.App.Body" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:rotation="90"
+                    android:contentDescription="@string/filter_field" />
+            </LinearLayout>
+
+            <!-- 5. Tài trợ -->
+            <LinearLayout
+                android:id="@+id/layout_filter_funding"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_input_field"
+                android:gravity="center"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/btn_filter_funding"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/filter_funding"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.App.Body" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:rotation="90"
+                    android:contentDescription="@string/filter_funding" />
+            </LinearLayout>
+
+            <!-- 6. Hạn nộp -->
+            <LinearLayout
+                android:id="@+id/layout_filter_deadline"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_input_field"
+                android:gravity="center"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/btn_filter_deadline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/filter_deadline"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.App.Body" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:rotation="90"
+                    android:contentDescription="@string/filter_deadline" />
+            </LinearLayout>
+
         </LinearLayout>
 
         <!-- 6. Section Heading & Sort Dropdown -->

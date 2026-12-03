@@ -37,6 +37,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
 
     // Filter states
     private String selectedCountry = "Tất cả quốc gia";
+    private String selectedProgramType = "All Program Types";
     private String selectedLevel = "All levels";
     private String selectedField = "All fields";
     private String selectedFunding = "All funding";
@@ -45,7 +46,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     private String searchQuery = "";
     private String currentSort = "Phù hợp nhất";
 
-    private TextView tvSelectedCountry, tvResultCount, btnFilterLevel, btnFilterField, btnFilterFunding, btnFilterDeadline, tvSort;
+    private TextView tvSelectedCountry, tvSelectedProgramType, tvResultCount, btnFilterLevel, btnFilterField, btnFilterFunding, btnFilterDeadline, tvSort;
 
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
 
@@ -84,6 +85,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
 
         // Initialize views
         tvSelectedCountry = findViewById(R.id.tv_selected_country);
+        tvSelectedProgramType = findViewById(R.id.tv_selected_program_type);
         tvResultCount = findViewById(R.id.tv_result_count);
         btnFilterLevel = findViewById(R.id.btn_filter_level);
         btnFilterField = findViewById(R.id.btn_filter_field);
@@ -146,6 +148,11 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         View layoutFullFilter = findViewById(R.id.layout_full_filter);
         if (layoutFullFilter != null) {
             layoutFullFilter.setOnClickListener(v -> showCountryDialog());
+        }
+
+        View layoutProgramTypeFilter = findViewById(R.id.layout_program_type_filter);
+        if (layoutProgramTypeFilter != null) {
+            layoutProgramTypeFilter.setOnClickListener(v -> showProgramTypeDialog());
         }
 
         if (btnFilterLevel != null) {
@@ -307,8 +314,65 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         findViewById(R.id.tv_search_empty).setVisibility(filteredScholarships.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
+    private void showProgramTypeDialog() {
+        String[] programTypes = {
+                "All Program Types",
+                "Summer Research Program",
+                "Fellowship",
+                "Competition",
+                "Internship",
+                "Graduate Programme",
+                "Scholarship",
+                "Management Program",
+                "Leadership Program",
+                "Student Ambassador Program",
+                "Youth Forum",
+                "Online Language Course",
+                "Academic Conference",
+                "Talent Programme and Competition",
+                "Banking Trainee Programme",
+                "Software Internship",
+                "Summer Research Programme",
+                "Summer Research Fellowship",
+                "Summer Student Programme",
+                "Research Internship",
+                "Summer Research Internship",
+                "Training Programme",
+                "Master Scholarship",
+                "Architecture Competition",
+                "Research Fellowship"
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Loại chương trình");
+        builder.setItems(programTypes, (dialog, which) -> {
+            selectedProgramType = programTypes[which];
+            if (tvSelectedProgramType != null) {
+                tvSelectedProgramType.setText("All Program Types".equalsIgnoreCase(selectedProgramType) ? "Loại chương trình" : selectedProgramType);
+            }
+            applyFiltersAndSort();
+        });
+        builder.show();
+    }
+
     private void showCountryDialog() {
-        String[] countries = {"Tất cả quốc gia", "Đông Nam Á", "Trung Quốc", "Hàn Quốc", "Nhật Bản", "Đài Loan"};
+        String[] countries = {
+                "Tất cả quốc gia",
+                "Austria",
+                "Belgium",
+                "China",
+                "Finland",
+                "France",
+                "Germany",
+                "Hungary",
+                "Italy",
+                "Japan",
+                "Netherlands",
+                "Singapore",
+                "South Korea",
+                "Switzerland",
+                "United States",
+                "Vietnam"
+        };
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Chọn quốc gia");
         builder.setItems(countries, (dialog, which) -> {
@@ -322,18 +386,18 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     }
 
     private void updateLevelLabel() {
-        if ("All levels".equals(selectedLevel)) btnFilterLevel.setText(R.string.filter_level);
-        else if (LocalDemoCatalog.LEVEL_EXCHANGE.equals(selectedLevel))
-            btnFilterLevel.setText(R.string.study_level_exchange_short);
-        else btnFilterLevel.setText(selectedLevel);
+        if ("All levels".equals(selectedLevel)) {
+            btnFilterLevel.setText(R.string.filter_level);
+        } else {
+            btnFilterLevel.setText(selectedLevel);
+        }
         btnFilterLevel.setContentDescription("All levels".equals(selectedLevel)
                 ? getString(R.string.filter_level) : selectedLevel);
     }
 
     private void showLevelDialog() {
-        String[] levels = {"All levels", "Đại học", "Thạc sĩ", "Tiến sĩ", LocalDemoCatalog.LEVEL_EXCHANGE};
-        String[] labels = {getString(R.string.all_study_levels), "Đại học", "Thạc sĩ", "Tiến sĩ",
-                getString(R.string.study_level_exchange)};
+        String[] levels = {"All levels", "Undergraduate", "Master", "Professional", "PhD"};
+        String[] labels = {getString(R.string.all_study_levels), "Undergraduate", "Master", "Professional", "PhD"};
         int checked = java.util.Arrays.asList(levels).indexOf(selectedLevel);
         new AlertDialog.Builder(this)
                 .setTitle("Bậc học")
@@ -348,7 +412,69 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     }
 
     private void showFieldDialog() {
-        String[] fields = {"All fields", "Công nghệ thông tin", "Kinh doanh", "Khoa học xã hội", "Khoa học", "Y tế"};
+        String[] fields = {
+                "All Majors",
+                "Computer Science",
+                "Engineering",
+                "Economics",
+                "Business",
+                "Artificial Intelligence",
+                "Marketing",
+                "Social Sciences",
+                "Supply Chain Management",
+                "Finance",
+                "Cybersecurity",
+                "Environmental Science",
+                "Environmental Engineering",
+                "Communications",
+                "Logistics",
+                "Information Technology",
+                "Fintech",
+                "Biology",
+                "Biotechnology",
+                "Biomedical Sciences",
+                "Pharmaceutical Sciences",
+                "International Relations",
+                "Media",
+                "Accounting",
+                "Science",
+                "Management",
+                "Development Studies",
+                "Arts and Culture",
+                "Community Development",
+                "Leadership",
+                "Linguistics",
+                "Civil Engineering",
+                "Sustainability",
+                "Technology",
+                "Political Science",
+                "Software Engineering",
+                "Advertising",
+                "Creative Industries",
+                "Cultural Studies",
+                "Chinese Language",
+                "Chinese Language Education",
+                "Education",
+                "English Studies",
+                "Korean Studies",
+                "Korean Language",
+                "Financial Management",
+                "Network Engineering",
+                "Transportation",
+                "Operations Management",
+                "Investment Economics",
+                "Banking",
+                "Computer Engineering",
+                "Embedded Systems",
+                "Physics",
+                "Water Resources Management",
+                "Sustainable Development",
+                "Green Building",
+                "Architecture",
+                "Environmental Design",
+                "Urban Planning",
+                "Climate Science"
+        };
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Ngành học");
         builder.setItems(fields, (dialog, which) -> {
@@ -362,7 +488,24 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     }
 
     private void showFundingDialog() {
-        String[] fundings = {"All funding", "Toàn phần", "Bán phần", "Học phí", "Sinh hoạt phí"};
+        String[] fundings = {
+                "All funding",
+                "Full Tuition",
+                "Monthly Stipend",
+                "Living Allowance",
+                "Airfare",
+                "Accommodation",
+                "Meals",
+                "Health Insurance",
+                "Visa Support",
+                "Paid Internship",
+                "Research Grant",
+                "Cash Prize",
+                "Free Programme",
+                "Certificate",
+                "Mentorship",
+                "Other Benefits"
+        };
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Tài trợ");
         builder.setItems(fundings, (dialog, which) -> {

@@ -39,6 +39,19 @@
             android:textSize="17sp"
             android:textStyle="bold" />
 
+        <!-- Edit Profile Button (Visible ONLY when viewing own profile) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_edit_profile"
+            style="@style/Widget.App.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:text="Chỉnh sửa"
+            android:textColor="@color/color_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btn_profile_settings"
             android:layout_width="36dp"
@@ -57,14 +70,16 @@
     <!-- Scrollable Profile Content -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true"
         android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
 
             <!-- Profile Header: Cover Image + Overlapping Avatar -->
             <RelativeLayout
@@ -89,7 +104,9 @@
                     android:padding="3dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/avata_nu"
-                    android:contentDescription="@string/profile_title" />
+                    android:contentDescription="@string/profile_title"
+                    android:clickable="true"
+                    android:focusable="true" />
             </RelativeLayout>
 
             <!-- User Information Section -->
@@ -235,8 +252,9 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Action Buttons Section -->
+            <!-- Action Buttons Section (Visitor Mode Only) -->
             <LinearLayout
+                android:id="@+id/layout_visitor_actions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -477,6 +495,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tv_experience_role"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/experience_role_default"
@@ -484,6 +503,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tv_experience_org"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -504,5 +524,46 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Save / Cancel Edit Actions Bar (Self Profile Mode Editing) -->
+    <LinearLayout
+        android:id="@+id/layout_edit_save_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp"
+        android:background="@color/color_surface"
+        android:elevation="8dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btn_edit_cancel"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_welcome_button_secondary"
+            app:backgroundTint="@null"
+            android:text="Hủy"
+            android:textColor="@color/color_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_edit_save"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="2"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_welcome_button_primary"
+            app:backgroundTint="@null"
+            android:text="Lưu thay đổi"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </LinearLayout>

@@ -49,5 +49,6 @@ public class CommunityPost implements Serializable {
 
     public void setLiked(boolean liked) { isLiked = liked; }
     public void setLikeCount(int likeCount) { this.likeCount = likeCount; }
+    public void setCommentCount(int commentCount) { this.commentCount = commentCount; }
     public void setSaved(boolean saved) { isSaved = saved; }
 }

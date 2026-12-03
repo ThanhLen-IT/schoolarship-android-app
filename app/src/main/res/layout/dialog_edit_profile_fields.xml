@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- 1. Họ và tên -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Họ và tên"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_name"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Nhập họ và tên"
+            android:inputType="textPersonName"
+            android:autofillHints="name"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+        <!-- 2. Headline / Trạng thái bên dưới tên -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dòng trạng thái (Headline / Tiêu đề phụ)"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_headline"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Student at UIT-VNUHCM | Computer Networking..."
+            android:inputType="text"
+            android:autofillHints=""
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+        <!-- 3. Giới thiệu bản thân -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Giới thiệu bản thân"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_bio"
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_input_field"
+            android:gravity="top|start"
+            android:hint="Nhập giới thiệu bản thân"
+            android:inputType="textMultiLine"
+            android:autofillHints=""
+            android:padding="10dp"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+        <!-- 4. Trình độ học vấn - Trường -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Trình độ học vấn - Trường học"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_school"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="University of Information Technology"
+            android:inputType="textCapWords"
+            android:autofillHints=""
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+        <!-- 5. Trình độ học vấn - Ngành học -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Trình độ học vấn - Ngành học"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_major"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Computer Networks and Communications"
+            android:inputType="textCapWords"
+            android:autofillHints=""
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+        <!-- 6. Kinh nghiệm - Chức danh -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kinh nghiệm - Chức danh"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_exp_role"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Chức danh (VD: Research Assistant)"
+            android:inputType="textCapWords"
+            android:autofillHints=""
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+        <!-- 7. Kinh nghiệm - Tổ chức -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kinh nghiệm - Tổ chức"
+            android:textColor="@color/color_text_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_edit_exp_org"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Tổ chức (VD: UIT AI Lab)"
+            android:inputType="textCapWords"
+            android:autofillHints=""
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:textColor="@color/color_text_primary"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>
