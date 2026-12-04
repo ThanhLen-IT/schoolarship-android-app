@@ -2,325 +2,216 @@ package com.example.myapplication;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
-
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
-
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import retrofit2.Call;
 
 public class HomeActivity extends AppCompatActivity {
-    private retrofit2.Call<ApiResponse<List<UserProfile>>> mentorRequest;
-    private boolean resumeMentors;
-    private String lastCalendarDay = Scholarship.todayInVietnam();
+    private Call<ApiResponse<List<Scholarship>>> bannerRequest, scholarshipRequest;
+    private Call<ApiResponse<List<UserProfile>>> mentorRequest;
+    private boolean resumed;
+    private RecyclerView scholarships, mentors;
+    private ViewPager2 banners;
+    private LinearLayout dots;
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        String day = Scholarship.todayInVietnam();
-        if (resumeMentors) loadMentors();
-        resumeMentors = true;
-        if (!day.equals(lastCalendarDay)) {
-            lastCalendarDay = day;
-            loadScholarships();
-        }
-    }
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_home);
-
-        View rootView = findViewById(R.id.main);
-        if (rootView != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(
-                    rootView,
-                    (v, insets) -> {
-                        Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-
-                        v.setPadding(
-                                systemBars.left,
-                                systemBars.top,
-                                systemBars.right,
-                                systemBars.bottom);
-
-                        return insets;
-                    });
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        findViewById(R.id.btn_notifications).setOnClickListener(v -> startActivity(new Intent(this, NotificationsActivity.class)));
+        findViewById(R.id.btn_home_search).setOnClickListener(v -> startActivity(
+                new Intent(this, ScholarshipDiscoveryActivity.class)
+                        .putExtra(ScholarshipDiscoveryActivity.EXTRA_FOCUS_SEARCH, true)));
+        scholarships = findViewById(R.id.recycler_home_scholarships);
+        mentors = findViewById(R.id.recycler_home_mentors);
+        for (RecyclerView list : new RecyclerView[]{scholarships, mentors}) {
+            list.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+            list.setItemAnimator(null);
         }
-
-        // Notifications button
-        View btnNotifications = findViewById(R.id.btn_notifications);
-        if (btnNotifications != null) {
-            btnNotifications.setOnClickListener(
-                    v -> {
-                        Intent intent = new Intent(HomeActivity.this, NotificationsActivity.class);
-                        startActivity(intent);
-                    });
-        }
-
-        findViewById(R.id.btn_home_search)
-                .setOnClickListener(
-                        v -> {
-                            Intent intent = new Intent(this, ScholarshipDiscoveryActivity.class);
-                            intent.putExtra(ScholarshipDiscoveryActivity.EXTRA_FOCUS_SEARCH, true);
-                            startActivity(intent);
-                        });
-
-        // Setup Banner Carousel (3 banners: slide_1, nen1, nen2)
-        setupBannerCarousel();
-
-        findViewById(R.id.card_scholarship_1).setVisibility(View.GONE);
-        findViewById(R.id.card_scholarship_2).setVisibility(View.GONE);
-        // Home discovers approved mentors; scholarship-specific Top 8 stays in Ranking.
-        findViewById(R.id.card_mentor_1).setVisibility(View.GONE);
-        findViewById(R.id.card_mentor_2).setVisibility(View.GONE);
-        loadScholarships();
-        loadMentors();
-
-        // View All Scholarships -> open ScholarshipDiscoveryActivity
-        TextView tvViewAllScholarships = findViewById(R.id.tv_view_all_scholarships);
-        if (tvViewAllScholarships != null) {
-            tvViewAllScholarships.setOnClickListener(
-                    v -> {
-                        Intent intent =
-                                new Intent(HomeActivity.this, ScholarshipDiscoveryActivity.class);
-                        startActivity(intent);
-                    });
-        }
-
-        // Bottom Navigation Tabs
+        banners = findViewById(R.id.view_pager_banners);
+        dots = findViewById(R.id.layout_pagination_dots);
+        banners.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override public void onPageSelected(int position) { updateDots(position); }
+        });
+        renderScholarships(new ArrayList<>());
+        renderMentors(new ArrayList<>());
         setupBottomNavigation();
+        loadHome();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (resumed) loadHome();
+        resumed = true;
+    }
+
+    private void loadHome() { loadBanners(); loadScholarships(); loadMentors(); }
+
+    private List<Scholarship> activeScholarships(List<Scholarship> raw) {
+        List<Scholarship> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        if (raw != null) for (Scholarship item : raw) {
+            if (item != null && item.getId() != null && !item.isExpired() && ids.add(item.getId())) result.add(item);
+            if (result.size() == 5) break;
+        }
+        return result;
+    }
+
+    private void loadBanners() {
+        if (bannerRequest != null) bannerRequest.cancel();
+        TextView state = findViewById(R.id.tv_home_banner_state);
+        state.setVisibility(View.VISIBLE);
+        state.setText(R.string.home_banners_loading);
+        state.setOnClickListener(null);
+        banners.setVisibility(View.GONE);
+        dots.setVisibility(View.GONE);
+        bannerRequest = ApiUi.request(this, ApiClient.getApiService().homeBanners(), response -> {
+            List<Scholarship> items = activeScholarships(response.getData());
+            state.setVisibility(View.GONE);
+            banners.setAdapter(new HomeFeaturedAdapter(items, this::openScholarship));
+            banners.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+            banners.setUserInputEnabled(items.size() > 1);
+            dots.removeAllViews();
+            for (int i = 0; i < items.size(); i++) {
+                ImageView dot = new ImageView(this);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                params.setMargins(6, 0, 6, 0);
+                dot.setLayoutParams(params);
+                dots.addView(dot);
+            }
+            updateDots(0);
+            dots.setVisibility(items.size() > 1 ? View.VISIBLE : View.GONE);
+        }, message -> {
+            state.setText(R.string.home_banners_retry);
+            state.setOnClickListener(v -> loadBanners());
+        });
+    }
+
+    private void updateDots(int selected) {
+        for (int i = 0; i < dots.getChildCount(); i++) ((ImageView) dots.getChildAt(i)).setImageResource(
+                i == selected ? android.R.drawable.presence_online : android.R.drawable.presence_invisible);
     }
 
     private void loadScholarships() {
-        findViewById(R.id.card_scholarship_1).setVisibility(View.GONE);
-        findViewById(R.id.card_scholarship_2).setVisibility(View.GONE);
-        ApiUi.request(
-                this,
-                ApiClient.getApiService()
-                        .getScholarships(
-                                null, null, null, 1, 2, "deadline_asc", null, null, null, null),
-                result -> {
-                    List<Scholarship> items = result.getData();
-                    TextView heading = findViewById(R.id.tv_view_all_scholarships);
-                    heading.setText(
-                            items == null || items.isEmpty() ? "Tìm học bổng" : "Xem tất cả");
-                    heading.setOnClickListener(
-                            v ->
-                                    startActivity(
-                                            new Intent(this, ScholarshipDiscoveryActivity.class)));
-                    if (items != null && !items.isEmpty())
-                        bindScholarshipCard(
-                                R.id.card_scholarship_1,
-                                items.get(0),
-                                R.drawable.nen1,
-                                R.id.home_scholarship_title_a,
-                                R.id.home_scholarship_type_a,
-                                R.id.home_scholarship_deadline_a,
-                                R.id.home_scholarship_meta_a,
-                                R.id.home_scholarship_image_a);
-                    if (items != null && items.size() > 1)
-                        bindScholarshipCard(
-                                R.id.card_scholarship_2,
-                                items.get(1),
-                                R.drawable.nen2,
-                                R.id.home_scholarship_title_b,
-                                R.id.home_scholarship_type_b,
-                                R.id.home_scholarship_deadline_b,
-                                R.id.home_scholarship_meta_b,
-                                R.id.home_scholarship_image_b);
-                },
-                message -> {
-                    TextView retry = findViewById(R.id.tv_view_all_scholarships);
-                    retry.setText("Lỗi tải · Chạm thử lại");
-                    retry.setOnClickListener(v -> loadScholarships());
-                    ApiUi.error(this, message);
-                });
+        if (scholarshipRequest != null) scholarshipRequest.cancel();
+        TextView state = findViewById(R.id.tv_home_scholarship_state);
+        TextView retry = findViewById(R.id.tv_view_all_scholarships);
+        state.setVisibility(View.VISIBLE);
+        state.setText(R.string.home_scholarships_loading);
+        retry.setVisibility(View.GONE);
+        renderScholarships(new ArrayList<>());
+        scholarshipRequest = ApiUi.request(this, ApiClient.getApiService().getScholarships(
+                null, null, null, 1, 5, "deadline_asc", null, null, null, null), response -> {
+            List<Scholarship> items = activeScholarships(response.getData());
+            renderScholarships(items);
+            state.setText(R.string.home_scholarships_empty);
+            state.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        }, message -> {
+            state.setText(message);
+            retry.setText(R.string.home_mentors_retry);
+            retry.setVisibility(View.VISIBLE);
+            retry.setOnClickListener(v -> loadScholarships());
+        });
     }
 
-    private void bindScholarshipCard(
-            int cardId,
-            Scholarship scholarship,
-            int imageResId,
-            int titleId,
-            int typeId,
-            int deadlineId,
-            int metaId,
-            int imageId) {
-        View card = findViewById(cardId);
+    private void renderScholarships(List<Scholarship> items) {
+        scholarships.setAdapter(new HomeSectionAdapter<>(items, R.layout.item_home_scholarship,
+                R.string.home_see_all_scholarships, (row, item) -> {
+                    ((TextView) row.findViewById(R.id.home_scholarship_title)).setText(item.getTitle());
+                    ((TextView) row.findViewById(R.id.home_scholarship_type)).setText(item.getFundingType());
+                    ((TextView) row.findViewById(R.id.home_scholarship_deadline)).setText(item.getDeadlineLabel());
+                    ((TextView) row.findViewById(R.id.home_scholarship_meta)).setText(item.getCountry() + " · " + item.getDegreeLevel());
+                    ImageView image = row.findViewById(R.id.home_scholarship_image);
+                    image.setContentDescription(item.getTitle());
+                    RemoteImage.show(image, item.getImageUrl(), R.drawable.nen1);
+                    row.setOnClickListener(v -> openScholarship(item));
+                }, () -> startActivity(new Intent(this, ScholarshipDiscoveryActivity.class))));
+    }
 
-        if (card == null) return;
-        if (scholarship == null) {
-            card.setVisibility(View.GONE);
-            return;
-        }
-        card.setVisibility(View.VISIBLE);
-        RemoteImage.show(findViewById(imageId), scholarship.getImageUrl());
-        ((TextView) findViewById(titleId)).setText(scholarship.getTitle());
-        ((TextView) findViewById(typeId)).setText(scholarship.getFundingType());
-        ((TextView) findViewById(deadlineId))
-                .setText(
-                        getString(
-                                R.string.scholarship_deadline_value,
-                                scholarship.getDeadlineLabel()));
-        ((TextView) findViewById(metaId))
-                .setText(scholarship.getCountry() + " · " + scholarship.getDegreeLevel());
-        findViewById(imageId).setContentDescription(scholarship.getTitle());
-        card.setOnClickListener(
-                v -> {
-                    Intent intent = new Intent(this, ScholarshipDetailActivity.class);
-                    intent.putExtra(
-                            ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_ID, scholarship.getId());
-                    intent.putExtra(
-                            ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_TITLE,
-                            scholarship.getTitle());
-                    intent.putExtra(
-                            ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_CATEGORY,
-                            scholarship.getDegreeLevel());
-                    intent.putExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_IMAGE, imageResId);
-                    startActivity(intent);
-                });
+    private void openScholarship(Scholarship item) {
+        startActivity(new Intent(this, ScholarshipDetailActivity.class)
+                .putExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_ID, item.getId())
+                .putExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_TITLE, item.getTitle())
+                .putExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_CATEGORY, item.getDegreeLevel())
+                .putExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_IMAGE, R.drawable.nen1));
     }
 
     private void loadMentors() {
         if (mentorRequest != null) mentorRequest.cancel();
-        findViewById(R.id.card_mentor_1).setVisibility(View.GONE);
-        findViewById(R.id.card_mentor_2).setVisibility(View.GONE);
         TextView state = findViewById(R.id.tv_home_mentor_state);
-        TextView all = findViewById(R.id.tv_view_all_mentors);
+        TextView retry = findViewById(R.id.tv_view_all_mentors);
         state.setVisibility(View.VISIBLE);
         state.setText(R.string.home_mentors_loading);
-        all.setText(R.string.view_all);
-        all.setOnClickListener(v -> startActivity(new Intent(this, MentorDirectoryActivity.class)));
-        mentorRequest = ApiUi.request(this, ApiClient.getApiService().mentors(null, null, 1, 2),
-                response -> {
-                    List<UserProfile> items = response.getData();
-                    if (items == null || items.isEmpty()) {
-                        state.setText(R.string.home_mentors_empty);
-                        return;
-                    }
-                    state.setVisibility(View.GONE);
-                    bindMentorCard(R.id.card_mentor_1, items.get(0), R.id.home_mentor_name_a,
-                            R.id.home_mentor_subtitle_a, R.id.home_mentor_bio_a, R.id.home_mentor_avatar_a);
-                    if (items.size() > 1) bindMentorCard(R.id.card_mentor_2, items.get(1),
-                            R.id.home_mentor_name_b, R.id.home_mentor_subtitle_b,
-                            R.id.home_mentor_bio_b, R.id.home_mentor_avatar_b);
-                }, message -> {
-                    state.setText(message);
-                    all.setText(R.string.home_mentors_retry);
-                    all.setOnClickListener(v -> loadMentors());
-                });
+        retry.setVisibility(View.GONE);
+        renderMentors(new ArrayList<>());
+        mentorRequest = ApiUi.request(this, ApiClient.getApiService().featuredMentors(true, 1, 5), response -> {
+            MobileData.FeaturedMentorCriteria criteria = response.getFeaturedCriteria();
+            if (criteria == null || criteria.minimum_reviews < 5 || !criteria.active_scholarship_required) {
+                mentorError(state, retry, getString(R.string.home_banners_retry));
+                return;
+            }
+            List<UserProfile> items = new ArrayList<>();
+            Set<String> ids = new HashSet<>();
+            if (response.getData() != null) for (UserProfile mentor : response.getData()) {
+                if (mentor != null && mentor.getId() != null && mentor.getScholarshipId() != null
+                        && mentor.getTotalReviews() >= criteria.minimum_reviews && ids.add(mentor.getId())) items.add(mentor);
+                if (items.size() == 5) break;
+            }
+            renderMentors(items);
+            state.setText(R.string.home_mentors_empty);
+            state.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        }, message -> mentorError(state, retry, message));
     }
 
-    private void bindMentorCard(int cardId, UserProfile mentor, int nameId,
-                               int subtitleId, int bioId, int avatarId) {
-        View card = findViewById(cardId);
-        if (mentor == null || mentor.getId() == null) return;
-        ((TextView) findViewById(nameId)).setText(UsernameText.name(mentor.getFullName(), mentor.getUsername()));
-        String subtitle = mentor.getUniversity();
-        if (subtitle == null || subtitle.trim().isEmpty()) subtitle = mentor.getMajor();
-        ((TextView) findViewById(subtitleId)).setText(subtitle == null ? "" : subtitle);
-        String bio = mentor.getBio();
-        ((TextView) findViewById(bioId)).setText(bio == null || bio.trim().isEmpty()
-                ? getString(R.string.home_mentor_verified) : bio);
-        ImageView image = findViewById(avatarId);
-        image.setContentDescription(mentor.getFullName());
-        RemoteImage.show(image, mentor.getAvatarUrl());
-        card.setVisibility(View.VISIBLE);
-        card.setOnClickListener(v -> startActivity(new Intent(this, MentorDetailActivity.class)
-                .putExtra("mentor_id", mentor.getId())));
+    private void mentorError(TextView state, TextView retry, String message) {
+        state.setText(message);
+        retry.setText(R.string.home_mentors_retry);
+        retry.setVisibility(View.VISIBLE);
+        retry.setOnClickListener(v -> loadMentors());
     }
 
-    @Override
-    protected void onDestroy() {
+    private void renderMentors(List<UserProfile> items) {
+        mentors.setAdapter(new HomeSectionAdapter<>(items, R.layout.item_home_mentor,
+                R.string.home_see_all_mentors, (row, mentor) -> {
+                    ((TextView) row.findViewById(R.id.home_mentor_name)).setText(UsernameText.name(mentor.getFullName(), mentor.getUsername()));
+                    ((TextView) row.findViewById(R.id.home_mentor_subtitle)).setText(mentor.getUniversity());
+                    ((TextView) row.findViewById(R.id.home_mentor_bio)).setText(mentor.getBio() == null || mentor.getBio().trim().isEmpty()
+                            ? getString(R.string.home_mentor_verified) : mentor.getBio());
+                    ((TextView) row.findViewById(R.id.home_mentor_rating)).setText(getString(
+                            R.string.home_mentor_rating, mentor.getAverageRating(), mentor.getTotalReviews()));
+                    ImageView image = row.findViewById(R.id.home_mentor_avatar);
+                    image.setContentDescription(mentor.getFullName());
+                    RemoteImage.show(image, mentor.getAvatarUrl());
+                    row.setOnClickListener(v -> startActivity(new Intent(this, MentorDetailActivity.class)
+                            .putExtra("mentor_id", mentor.getId())));
+                }, () -> startActivity(new Intent(this, MentorDirectoryActivity.class))));
+    }
+
+    @Override protected void onDestroy() {
+        if (bannerRequest != null) bannerRequest.cancel();
+        if (scholarshipRequest != null) scholarshipRequest.cancel();
         if (mentorRequest != null) mentorRequest.cancel();
         super.onDestroy();
-    }
-
-    private void setupBannerCarousel() {
-        ViewPager2 viewPagerBanners = findViewById(R.id.view_pager_banners);
-        LinearLayout layoutDots = findViewById(R.id.layout_pagination_dots);
-
-        if (viewPagerBanners == null || layoutDots == null) return;
-
-        List<HomeSliderItem> sliderItems =
-                Arrays.asList(
-                        new HomeSliderItem(
-                                "Kết nối hôm nay,\nkiến tạo tương lai",
-                                "Cùng bạn khám phá học bổng và\ntìm Mentor phù hợp nhất.",
-                                "Khám phá cơ hội",
-                                R.drawable.slide_1),
-                        new HomeSliderItem(
-                                "Khám phá học bổng",
-                                "Tìm kiếm cơ hội học tập phù hợp với bạn.",
-                                "Khám phá học bổng",
-                                R.drawable.nen1),
-                        new HomeSliderItem(
-                                "Kết nối cùng Mentor",
-                                "Cùng Mentor phát triển hành trình học tập và sự nghiệp.",
-                                "Tìm Mentor",
-                                R.drawable.nen2));
-
-        HomeSliderAdapter adapter =
-                new HomeSliderAdapter(
-                        sliderItems,
-                        (item, position) -> {
-                            Intent intent =
-                                    new Intent(
-                                            HomeActivity.this, position == 2 ? MentorDirectoryActivity.class
-                                                    : ScholarshipDiscoveryActivity.class);
-                            startActivity(intent);
-                        });
-        viewPagerBanners.setAdapter(adapter);
-
-        // Setup 3 pagination dots
-        ImageView[] dots = new ImageView[sliderItems.size()];
-        layoutDots.removeAllViews();
-
-        for (int i = 0; i < sliderItems.size(); i++) {
-            dots[i] = new ImageView(this);
-            LinearLayout.LayoutParams params =
-                    new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.setMargins(6, 0, 6, 0);
-            dots[i].setLayoutParams(params);
-
-            dots[i].setImageResource(
-                    i == 0
-                            ? android.R.drawable.presence_online
-                            : android.R.drawable.presence_invisible);
-            layoutDots.addView(dots[i]);
-        }
-
-        viewPagerBanners.registerOnPageChangeCallback(
-                new ViewPager2.OnPageChangeCallback() {
-                    @Override
-                    public void onPageSelected(int position) {
-                        super.onPageSelected(position);
-                        for (int i = 0; i < dots.length; i++) {
-                            dots[i].setImageResource(
-                                    i == position
-                                            ? android.R.drawable.presence_online
-                                            : android.R.drawable.presence_invisible);
-                        }
-                    }
-                });
     }
 
     private void setupBottomNavigation() {
@@ -358,53 +249,5 @@ public class HomeActivity extends AppCompatActivity {
                         Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
                         startActivity(intent);
                     });
-    }
-
-    // Banner Adapter for ViewPager2
-    private static class BannerAdapter
-            extends RecyclerView.Adapter<BannerAdapter.BannerViewHolder> {
-        private final List<Integer> images;
-
-        public BannerAdapter(List<Integer> images) {
-            this.images = images;
-        }
-
-        @NonNull
-        @Override
-        public BannerViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View view =
-                    LayoutInflater.from(parent.getContext())
-                            .inflate(R.layout.item_banner, parent, false);
-            view.setLayoutParams(
-                    new ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT));
-            return new BannerViewHolder(view);
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull BannerViewHolder holder, int position) {
-            holder.imageView.setImageResource(images.get(position));
-            holder.ctaButton.setOnClickListener(
-                    v ->
-                            Toast.makeText(v.getContext(), "Banner CTA clicked", Toast.LENGTH_SHORT)
-                                    .show());
-        }
-
-        @Override
-        public int getItemCount() {
-            return images.size();
-        }
-
-        static class BannerViewHolder extends RecyclerView.ViewHolder {
-            ImageView imageView;
-            TextView ctaButton;
-
-            public BannerViewHolder(@NonNull View itemView) {
-                super(itemView);
-                imageView = itemView.findViewById(R.id.iv_banner_image);
-                ctaButton = itemView.findViewById(R.id.btn_banner_cta);
-            }
-        }
     }
 }

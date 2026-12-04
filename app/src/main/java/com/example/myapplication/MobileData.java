@@ -3,6 +3,10 @@ package com.example.myapplication;
 import java.util.List;
 
 public final class MobileData {
+    public static class FeaturedMentorCriteria {
+        public int minimum_reviews;
+        public boolean active_scholarship_required;
+    }
     public static class Option { public String value, label; }
     public static class Filters {
         public List<String> countries, types, majors, study_levels, program_types;

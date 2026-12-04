@@ -285,6 +285,13 @@ public interface ApiService {
             @Query("page") int page,
             @Query("limit") int limit);
 
+    @GET("api/scholarships/featured")
+    Call<ApiResponse<List<Scholarship>>> homeBanners();
+
+    @GET("api/mentors")
+    Call<ApiResponse<List<UserProfile>>> featuredMentors(
+            @Query("featured") boolean featured, @Query("page") int page, @Query("limit") int limit);
+
     @GET("api/mentors")
     Call<ApiResponse<List<UserProfile>>> mentors(
             @Query("scholarship_id") String scholarship,

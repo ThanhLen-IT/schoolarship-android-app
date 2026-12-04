@@ -1,13 +1,11 @@
-# Banner và mentor ở Home
+# Home: banner admin chọn và hai danh sách vuốt
 
-Home giữ nguyên banner, hai thẻ học bổng và hai thẻ mentor trong thiết kế hiện tại.
+Banner lấy riêng GET /api/scholarships/featured; chỉ có các bài admin gán vị trí 1–5, đã duyệt và còn hạn. Không có thẻ Xem tất cả ở banner. Chạm banner mở chi tiết; không tự chọn bài thay admin khi danh sách rỗng. Ảnh thiếu/lỗi dùng minh họa gốc.
 
-- Banner 1/2 mở tìm học bổng; banner 3 mở danh sách mentor đã duyệt. Nút CTA và phần nền banner dùng cùng điều hướng. Vuốt vẫn chuyển giữa 3 banner.
-- Hai thẻ mentor gọi GET /api/mentors?page=1&limit=2. Đây là khám phá mentor theo thứ tự API (đánh giá, XP, ID), không phải cá nhân hóa hoặc top 8 toàn hệ thống. Hiển thị tên/@username, trường, bio, avatar tròn từ API. Có trạng thái tải, rỗng và thử lại; không hiển thị hồ sơ mẫu khi API chưa có dữ liệu.
-- Chạm thẻ mở hồ sơ mentor. API mentor/{id} đã hỗ trợ không truyền học bổng và trả scholarship_id của dịch vụ được chọn. Đăng ký mentoring dùng đúng ID/tên do API trả, không tự chọn học bổng trên máy khách. Không có dịch vụ thì nút đăng ký bị vô hiệu; dịch vụ hết hạn vẫn theo can_apply_for_mentoring.
-- Xem tất cả mở MentorDirectoryActivity có sẵn; tải mentor toàn bộ ngay khi mở. Có thể lọc theo học bổng, tìm theo tên/@username, tải thêm và bỏ lọc trở lại danh sách chung. Xếp hạng top 8 vẫn ở màn Ranking theo học bổng, dùng API ranking hiện có.
-- Khi quay lại Home, tải lại mentor để cập nhật các thay đổi duyệt/hồ sơ. Hủy request cũ khi tải lại hoặc đóng Home. Lỗi mentor không ngăn phần học bổng hoạt động.
+Hai danh sách bên dưới giữ kiểu thẻ của thiết kế hiện tại, cuộn ngang: tối đa 5 bản ghi và một thẻ Xem tất cả ở cuối. Thẻ cuối xuất hiện ngay sau số bản ghi thực có, kể cả chưa đủ 5; chỉ chạm mới chuyển màn. Vuốt không tự rời Home.
 
-Không cần migration hoặc cập nhật backend cho thay đổi này. Cần backend hiện tại có /api/mentors và /api/mentors/{id}; giữ nguyên DB đã chuẩn bị.
+Học bổng sắp đến hạn gọi API danh sách, limit=5, deadline_asc. Mentor nổi bật gọi /api/mentors?featured=true&page=1&limit=5. API yêu cầu >=5 đánh giá hợp lệ từ hồ sơ hoàn thành, tài khoản hoạt động, có dịch vụ đã duyệt cho học bổng công khai/còn hạn. Sắp theo điểm TB, số đánh giá rồi ID. Home hiển thị điểm và số lượt để giải thích lựa chọn; không phải cá nhân hóa hay top 8 toàn hệ thống.
 
-Kiểm thử HomeMentorsUiTest dùng HTTP fixture: tải hai/một/không mentor, lỗi rồi thử lại, điều hướng 3 banner và nền banner, mở hồ sơ từ Home rồi đăng ký theo dịch vụ thật trong response, danh sách chung → lọc → bỏ lọc. Các test không gọi EC2 hoặc gửi dữ liệu thật.
+Xem tất cả học bổng mở màn tìm/lọc. Xem tất cả mentor mở danh sách mentor đã duyệt (có thể gồm người chưa đủ 5 đánh giá). Top 8 giữ riêng ở Ranking theo từng học bổng. Hồ sơ mentor từ Home hiển thị đánh giá tổng thể, ưu tiên dịch vụ còn hạn do backend trả; đăng ký dùng đúng ID dịch vụ đó.
+
+Triển khai backend có migration 20261205_home_featured_scholarships.sql trước Android/webadmin. Admin chọn banner trong form sửa học bổng. Không cần tạo lại DB. Chưa áp dụng thay đổi lên EC2.

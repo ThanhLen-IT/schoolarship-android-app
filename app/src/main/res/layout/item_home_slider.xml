@@ -35,6 +35,8 @@
 
             <TextView
                 android:id="@+id/tv_slider_headline"
+                android:maxLines="3"
+                android:ellipsize="end"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Kết nối hôm nay,\nkiến tạo tương lai"
@@ -46,6 +48,8 @@
 
             <TextView
                 android:id="@+id/tv_slider_subtitle"
+                android:maxLines="3"
+                android:ellipsize="end"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

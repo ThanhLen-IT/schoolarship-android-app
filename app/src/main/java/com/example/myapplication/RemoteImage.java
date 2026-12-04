@@ -4,6 +4,10 @@ final class RemoteImage {
     private RemoteImage() {}
 
     static void show(android.widget.ImageView image, String url) {
+        show(image, url, R.drawable.ic_profile_placeholder);
+    }
+
+    static void show(android.widget.ImageView image, String url, int fallback) {
         Object model = url;
         okhttp3.HttpUrl base = ApiClient.getClient().baseUrl();
         okhttp3.HttpUrl target = url == null ? null : base.resolve(url);
@@ -17,7 +21,7 @@ final class RemoteImage {
             model = new com.bumptech.glide.load.model.GlideUrl(target.toString(), headers.build());
         }
         com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> request = com.bumptech.glide.Glide.with(image)
-            .load(model).placeholder(R.drawable.ic_profile_placeholder).error(R.drawable.ic_profile_placeholder);
+            .load(model).placeholder(fallback).error(fallback);
         if (postImage) request = request.diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.NONE).skipMemoryCache(true);
         request.into(image);
     }

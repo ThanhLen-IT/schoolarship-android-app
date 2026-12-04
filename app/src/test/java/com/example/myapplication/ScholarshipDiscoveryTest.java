@@ -126,9 +126,9 @@ public class ScholarshipDiscoveryTest {
     public void homeViewAllOpensDiscoveryWithLoadedResults() throws Exception {
         homeController = Robolectric.buildActivity(HomeActivity.class).setup();
         HomeActivity home = homeController.get();
-        TextView viewAll = home.findViewById(R.id.tv_view_all_scholarships);
-        await(() -> "Xem tất cả".contentEquals(viewAll.getText()));
-        assertTrue(viewAll.performClick());
+        RecyclerView homeList=home.findViewById(R.id.recycler_home_scholarships);
+        await(()->homeList.getAdapter().getItemCount()>1);
+        HomeMentorsUiTest.card(homeList,homeList.getAdapter().getItemCount()-1).performClick();
         Intent intent = Shadows.shadowOf(home).getNextStartedActivity();
         assertNotNull(intent);
         assertEquals(ScholarshipDiscoveryActivity.class.getName(), intent.getComponent().getClassName());
