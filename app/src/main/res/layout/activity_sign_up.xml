@@ -108,7 +108,7 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Username Field -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -141,7 +141,6 @@
                 android:textAppearance="@style/TextAppearance.App.Body" />
 
         </com.google.android.material.textfield.TextInputLayout>
-
         <!-- Section D: Email Field -->
         <TextView
             android:layout_width="match_parent"
@@ -182,15 +181,14 @@
             android:text="@string/birth_date_label"
             android:textColor="@color/color_text_primary"
             android:textSize="13sp"
-            android:textAppearance="@style/TextAppearance.App.Body"     android:visibility="gone" />
+            android:textAppearance="@style/TextAppearance.App.Body" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             style="@style/Widget.App.TextInputLayout"
-            app:boxBackgroundColor="@color/color_surface"
-            android:visibility="gone">
+            app:boxBackgroundColor="@color/color_surface">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_birth_date"
@@ -215,15 +213,14 @@
             android:text="@string/phone_number_label"
             android:textColor="@color/color_text_primary"
             android:textSize="13sp"
-            android:textAppearance="@style/TextAppearance.App.Body"     android:visibility="gone" />
+            android:textAppearance="@style/TextAppearance.App.Body" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone">
+            android:layout_marginBottom="16dp">
 
             <TextView
                 android:id="@+id/tv_country_code"
@@ -244,8 +241,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 style="@style/Widget.App.TextInputLayout"
-                app:boxBackgroundColor="@color/color_surface"
-                android:visibility="gone">
+                app:boxBackgroundColor="@color/color_surface">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_phone"

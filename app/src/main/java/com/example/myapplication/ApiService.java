@@ -62,6 +62,9 @@ public interface ApiService {
     @GET("api/posts/{id}")
     Call<ApiResponse<CommunityPost>> getPost(@Path("id") String id);
 
+    @GET("api/posts/{id}")
+    Call<ApiResponse<CommunityPost>> getPost(@Header("Authorization") String token, @Path("id") String id);
+
     @PUT("api/users/profile")
     Call<ApiResponse<UserProfile>> updateProfile(
             @Header("Authorization") String bearerToken,
@@ -132,9 +135,62 @@ public interface ApiService {
     Call<ApiResponse<List<CommunityPost>>> getPosts(
             @Query("search") String search, @Query("page") int page, @Query("limit") int limit);
 
+    @GET("api/posts")
+    Call<ApiResponse<List<CommunityPost>>> getPosts(@Header("Authorization") String token,
+            @Query("search") String search, @Query("page") int page, @Query("limit") int limit);
+
+    @GET("api/posts/bookmarks")
+    Call<ApiResponse<List<CommunityPost>>> bookmarkedPosts(@Header("Authorization") String token,
+            @Query("page") int page, @Query("limit") int limit);
+    @PUT("api/posts/{id}/bookmark")
+    Call<ApiResponse<Object>> bookmarkPost(@Header("Authorization") String token, @Path("id") String id);
+    @DELETE("api/posts/{id}/bookmark")
+    Call<ApiResponse<Object>> unbookmarkPost(@Header("Authorization") String token, @Path("id") String id);
+    @PUT("api/users/{id}/follow")
+    Call<ApiResponse<Object>> followUser(@Header("Authorization") String token, @Path("id") String id);
+    @DELETE("api/users/{id}/follow")
+    Call<ApiResponse<Object>> unfollowUser(@Header("Authorization") String token, @Path("id") String id);
+    @GET("api/users/{id}/connections/{direction}")
+    Call<ApiResponse<List<UserProfile>>> connections(@Header("Authorization") String token,
+            @Path("id") String id, @Path("direction") String direction, @Query("page") int page, @Query("limit") int limit);
+    @GET("api/scholarships/{id}/comments")
+    Call<ApiResponse<List<PostComment>>> scholarshipComments(@Path("id") String id, @Query("page") int page, @Query("limit") int limit);
+    @POST("api/scholarships/{id}/comments")
+    Call<ApiResponse<PostComment>> addScholarshipComment(@Header("Authorization") String token,
+            @Path("id") String id, @Body java.util.Map<String,String> body);
+    @retrofit2.http.PATCH("api/scholarships/{id}/comments/{commentId}")
+    Call<ApiResponse<PostComment>> editScholarshipComment(@Header("Authorization") String token,
+            @Path("id") String id, @Path("commentId") String commentId, @Body java.util.Map<String,String> body);
+    @DELETE("api/scholarships/{id}/comments/{commentId}")
+    Call<ApiResponse<Object>> deleteScholarshipComment(@Header("Authorization") String token,
+            @Path("id") String id, @Path("commentId") String commentId);
+
+    @retrofit2.http.PATCH("api/posts/{id}")
+    Call<ApiResponse<CommunityPost>> editPost(@Header("Authorization") String token, @Path("id") String id, @Body java.util.Map<String,String> body);
+    @DELETE("api/posts/{id}")
+    Call<ApiResponse<Object>> deletePost(@Header("Authorization") String token, @Path("id") String id);
+    @retrofit2.http.PATCH("api/posts/{id}/comments/{commentId}")
+    Call<ApiResponse<PostComment>> editComment(@Header("Authorization") String token, @Path("id") String id,
+            @Path("commentId") String commentId, @Body java.util.Map<String,String> body);
+    @DELETE("api/posts/{id}/comments/{commentId}")
+    Call<ApiResponse<Object>> deleteComment(@Header("Authorization") String token, @Path("id") String id, @Path("commentId") String commentId);
+    @GET("api/mentors/services/mine")
+    Call<ApiResponse<List<VerificationData>>> mentorServices(@Header("Authorization") String token);
+    @retrofit2.http.PATCH("api/mentors/services/{id}")
+    Call<ApiResponse<VerificationData>> editMentorService(@Header("Authorization") String token, @Path("id") String id,
+            @Body java.util.Map<String,Object> body);
+
     @POST("api/posts")
     Call<ApiResponse<CommunityPost>> createPost(
             @Header("Authorization") String token, @Body java.util.Map<String, Object> body);
+
+    @retrofit2.http.Multipart
+    @POST("api/posts")
+    Call<ApiResponse<CommunityPost>> createPostWithImage(
+            @Header("Authorization") String token,
+            @retrofit2.http.Part("title") okhttp3.RequestBody title,
+            @retrofit2.http.Part("content") okhttp3.RequestBody content,
+            @retrofit2.http.Part okhttp3.MultipartBody.Part image);
 
     @POST("api/posts/{id}/like")
     Call<ApiResponse<Object>> likePost(
@@ -152,6 +208,14 @@ public interface ApiService {
 
     @GET("api/mentoring/applications/mine")
     Call<ApiResponse<List<ApplicationData>>> myApplications(@Header("Authorization") String token);
+
+    @GET("api/mentoring/applications/mine")
+    Call<ApiResponse<List<ApplicationData>>> myApplications(
+            @Header("Authorization") String token, @Query("page") int page,
+            @Query("limit") int limit, @Query("viewer_role") String role);
+
+    @GET("api/mentoring/applications/{id}")
+    Call<ApiResponse<ApplicationData>> application(@Header("Authorization") String token, @Path("id") String id);
 
     @GET("api/scholarships/filters")
     Call<ApiResponse<MobileData.Filters>> filters();

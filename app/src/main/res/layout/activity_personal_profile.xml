@@ -39,6 +39,19 @@
             android:textSize="17sp"
             android:textStyle="bold" />
 
+        <!-- Edit Profile Button (Visible ONLY when viewing own profile) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_edit_profile"
+            style="@style/Widget.App.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:text="Chỉnh sửa"
+            android:textColor="@color/color_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btn_profile_settings"
             android:layout_width="36dp"
@@ -57,14 +70,16 @@
     <!-- Scrollable Profile Content -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true"
         android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
 
             <!-- Profile Header: Cover Image + Overlapping Avatar -->
             <RelativeLayout
@@ -88,8 +103,10 @@
                     android:background="@drawable/bg_welcome_button_secondary"
                     android:padding="3dp"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_profile_placeholder"
-                    android:contentDescription="@string/profile_title" />
+                    android:src="@drawable/avata_nu"
+                    android:contentDescription="@string/profile_title"
+                    android:clickable="true"
+                    android:focusable="true" />
             </RelativeLayout>
 
             <!-- User Information Section -->
@@ -111,7 +128,7 @@
                         android:id="@+id/tv_profile_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Chưa cập nhật họ tên"
+                        android:text="Loan Nguyễn Kim"
                         android:textColor="@color/color_text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -120,9 +137,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_marginStart="4dp"
-                        android:src="@drawable/ic_successmark"
-                        android:id="@+id/iv_profile_verified"
-                        android:visibility="gone"
+                        android:src="@drawable/ic_successmark" android:id="@+id/iv_profile_verified"
                         android:contentDescription="@string/mentor_verified_badge" />
 
                     <View
@@ -131,7 +146,7 @@
                         android:layout_weight="1" />
 
                     <!-- Rating & Reviews -->
-                    <LinearLayout android:visibility="gone"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="end"
@@ -153,7 +168,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="3dp"
-                                android:text="@string/profile_rating_text"
+                                android:id="@+id/tv_mentor_average_rating" android:text="@string/profile_rating_text"
                                 android:textColor="@color/color_text_primary"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -163,7 +178,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:text="@string/profile_reviews_text"
+                            android:id="@+id/tv_mentor_review_count" android:text="@string/profile_reviews_text"
                             android:textColor="@color/color_text_hint"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -175,12 +190,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="2dp"
-                    android:text="Chưa có username"
+                    android:text="@string/profile_student_status_default"
                     android:textColor="#334155"
                     android:textSize="12sp" />
 
                 <!-- Social Statistics -->
-                <LinearLayout android:visibility="gone"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -190,6 +205,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_profile_followers"
                         android:text="@string/stat_followers"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
@@ -206,6 +222,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_profile_posts"
                         android:text="@string/stat_posts"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
@@ -222,6 +239,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_profile_following"
                         android:text="@string/stat_connections"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
@@ -237,8 +255,9 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Action Buttons Section -->
+            <!-- Action Buttons Section (Visitor Mode Only) -->
             <LinearLayout
+                android:id="@+id/layout_visitor_actions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -261,7 +280,7 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_welcome_button_primary"
                         app:backgroundTint="@null"
-                        android:text="Chỉnh sửa hồ sơ"
+                        android:text="@string/btn_follow_label"
                         android:textColor="@android:color/white"
                         android:textSize="12sp"
                         android:textStyle="bold"
@@ -277,7 +296,7 @@
                         android:layout_marginStart="6dp"
                         android:background="@drawable/bg_welcome_button_secondary"
                         app:backgroundTint="@null"
-                        android:text="Tìm người dùng"
+                        android:text="@string/btn_message_label"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
                         android:textStyle="bold"
@@ -293,7 +312,7 @@
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_welcome_button_secondary"
                     app:backgroundTint="@null"
-                    android:text="Tìm mentor và đăng ký Mentee"
+                    android:text="Đăng ký làm Menteee"
                     android:textColor="#0265D2"
                     android:textSize="12sp"
                     android:textStyle="bold"
@@ -332,7 +351,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
-                    android:text="Chưa có giới thiệu"
+                    android:text="@string/section_intro_default"
                     android:textColor="#334155"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -393,7 +412,7 @@
                             android:id="@+id/tv_education_school"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Chưa cập nhật trường học"
+                            android:text="@string/education_school_default"
                             android:textColor="#0F172A"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -403,11 +422,11 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Chưa cập nhật ngành học"
+                            android:text="@string/education_major_default"
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
-                        <TextView android:visibility="gone"
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -415,7 +434,7 @@
                             android:textColor="#64748B"
                             android:textSize="11sp" />
 
-                        <TextView android:visibility="gone"
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -446,7 +465,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="Kỹ năng"
+                    android:text="@string/section_experience_title"
                     android:textColor="#0F172A"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -479,14 +498,15 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tv_experience_role"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tv_profile_skills"
-                            android:text="Chưa cập nhật kỹ năng"
+                            android:text="@string/experience_role_default"
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
-                        <TextView android:visibility="gone"
+                        <TextView
+                            android:id="@+id/tv_experience_org"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -494,7 +514,7 @@
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
-                        <TextView android:visibility="gone"
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -507,5 +527,46 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Save / Cancel Edit Actions Bar (Self Profile Mode Editing) -->
+    <LinearLayout
+        android:id="@+id/layout_edit_save_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp"
+        android:background="@color/color_surface"
+        android:elevation="8dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btn_edit_cancel"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_welcome_button_secondary"
+            app:backgroundTint="@null"
+            android:text="Hủy"
+            android:textColor="@color/color_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_edit_save"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="2"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_welcome_button_primary"
+            app:backgroundTint="@null"
+            android:text="Lưu thay đổi"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </LinearLayout>

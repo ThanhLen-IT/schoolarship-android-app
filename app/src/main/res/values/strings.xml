@@ -246,7 +246,7 @@
     <string name="col_response_rate">Response Rate</string>
     <string name="col_experience">Mentoring Experience</string>
     <string name="scholarship_details_title">Scholarship Details</string>
-    <string name="official_scholarship_button">Trang chính thức học bổng</string>
+    <string name="apply_now_button">Official Link / Apply Now</string>
     <string name="about_scholarship_section">About the scholarship</string>
     <string name="download_form_button">Download Application Form (PDF Docx)</string>
     <string name="mentors_section_title">Mentors</string>
@@ -329,6 +329,7 @@
     <string name="btn_submit_label">Gửi</string>
     <string name="char_count_format">%1$d ký tự</string>
     <string name="error_min_50_chars">Đánh giá cần ít nhất 50 ký tự</string>
+    <string name="official_scholarship_button">Trang chính thức học bổng</string>
     <string name="signup_username_label">Username</string>
     <string name="signup_username_hint">Ví dụ: @len123</string>
     <string name="signup_username_invalid">Username cần 3–30 ký tự, chỉ gồm chữ, số hoặc dấu gạch dưới.</string>

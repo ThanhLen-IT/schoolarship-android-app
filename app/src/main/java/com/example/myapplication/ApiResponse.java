@@ -15,6 +15,9 @@ public class ApiResponse<T> {
         return likeCount;
     }
 
+    private Integer comment_count;
+    public Integer getCommentCount() { return comment_count; }
+
     private boolean has_more;
 
     public boolean hasMore() {

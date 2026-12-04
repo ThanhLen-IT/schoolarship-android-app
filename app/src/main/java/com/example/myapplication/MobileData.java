@@ -32,6 +32,11 @@ public final class MobileData {
 
     public static class Mentor {
         public UserProfile mentor;
+        public List<Review> reviews;
+    }
+
+    public static class Review {
+        public String id, rating, comment, created_at, mentee_name, mentee_avatar;
     }
 
     public static class Request {

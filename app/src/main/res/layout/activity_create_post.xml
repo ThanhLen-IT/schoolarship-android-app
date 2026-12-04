@@ -158,8 +158,8 @@
                         android:gravity="center_vertical"
                         android:paddingStart="10dp"
                         android:paddingEnd="10dp"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:clickable="false"
+                        android:focusable="false">
 
                         <ImageView
                             android:layout_width="14dp"
@@ -176,13 +176,7 @@
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:layout_marginStart="4dp"
-                            android:src="@drawable/ic_chevron_right"
-                            android:rotation="90"
-                            android:contentDescription="@string/chip_audience" />
+
                     </LinearLayout>
 
                     <!-- Location Chip -->
@@ -248,15 +242,6 @@
 
             <!-- Main Post Text Input -->
             <EditText
-                    android:id="@+id/et_post_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:hint="Tiêu đề bài viết"
-                    android:inputType="textCapSentences"
-                    android:maxLength="255" />
-
-                <EditText
                 android:id="@+id/et_post_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

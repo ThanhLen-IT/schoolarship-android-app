@@ -45,8 +45,6 @@ public class SignInActivity extends AppCompatActivity {
             tvSubtitle.setText(R.string.sign_in_subtitle);
         }
 
-        findViewById(R.id.btn_google_sign_in).setVisibility(View.GONE);
-        findViewById(R.id.btn_facebook_sign_in).setVisibility(View.GONE);
         // Log In button -> API Integration
         Button btnLogin = findViewById(R.id.btn_login);
         if (btnLogin != null) {
@@ -63,24 +61,17 @@ public class SignInActivity extends AppCompatActivity {
                     });
         }
 
-        Button btnGoogle = findViewById(R.id.btn_google_sign_in);
-        if (btnGoogle != null) {
-            btnGoogle.setOnClickListener(
-                    v ->
-                            Toast.makeText(this, "Continue with Google clicked", Toast.LENGTH_SHORT)
-                                    .show());
+        // The backend only supports password authentication; keep the design but do not fake OAuth.
+        for (int id : new int[] {R.id.btn_google_sign_in, R.id.btn_facebook_sign_in}) {
+            android.view.View button = findViewById(id);
+            if (button != null) {
+                button.setEnabled(false);
+                button.setContentDescription("Chưa hỗ trợ đăng nhập mạng xã hội");
+            }
         }
-
-        Button btnFacebook = findViewById(R.id.btn_facebook_sign_in);
-        if (btnFacebook != null) {
-            btnFacebook.setOnClickListener(
-                    v ->
-                            Toast.makeText(
-                                            this,
-                                            "Continue with Facebook clicked",
-                                            Toast.LENGTH_SHORT)
-                                    .show());
-        }
+        EditText identifier = findViewById(R.id.et_email);
+        identifier.setHint("Email hoặc @username");
+        identifier.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
 
         TextView tvSignUp = findViewById(R.id.tv_sign_up);
         if (tvSignUp != null) {

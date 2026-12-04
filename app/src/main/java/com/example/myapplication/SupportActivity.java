@@ -5,7 +5,7 @@ import android.os.Bundle;
 import java.util.*;
 
 public class SupportActivity extends androidx.appcompat.app.AppCompatActivity {
-    private MobileScreen ui;
+    private OriginalListScreen ui;
     private boolean loading;
     private int page, pages;
     private final List<MobileData.Ticket> items = new ArrayList<>();
@@ -13,9 +13,15 @@ public class SupportActivity extends androidx.appcompat.app.AppCompatActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        ui = new MobileScreen(this, "Hỗ trợ & góp ý");
-        ui.button(ui.footer, "Gửi yêu cầu mới", () -> compose());
-        ui.button(ui.footer, "Làm mới", () -> load(1));
+        ui =
+                new OriginalListScreen(
+                        this,
+                        R.layout.activity_notifications,
+                        R.id.recycler_notifications,
+                        R.id.btn_back_notifications);
+        android.widget.Button create = findViewById(R.id.btn_mark_all_read);
+        create.setText("Gửi yêu cầu mới");
+        create.setOnClickListener(v -> compose());
     }
 
     @Override
@@ -64,21 +70,41 @@ public class SupportActivity extends androidx.appcompat.app.AppCompatActivity {
                     pages = r.getTotalPages() == null ? n : r.getTotalPages();
                     if (n == 1) items.clear();
                     if (r.getData() != null) items.addAll(r.getData());
-                    ui.rows.removeAllViews();
-                    for (MobileData.Ticket t : items) {
-                        android.widget.LinearLayout row = ui.card();
-                        ui.text(row, t.subject, 18);
-                        ui.text(row, t.message, 15);
-                        ui.text(
-                                row,
-                                "open".equals(t.status)
-                                        ? "Đang chờ hỗ trợ"
-                                        : "Trạng thái: " + t.status,
-                                12);
-                        if (t.admin_response != null)
-                            ui.text(row, "Phản hồi: " + t.admin_response, 15);
-                    }
-                    if (page < pages) ui.button(ui.rows, "Tải thêm", () -> load(page + 1));
+                    List<OriginalListScreen.Row> rows = new ArrayList<>();
+                    for (MobileData.Ticket t : items)
+                        rows.add(
+                                new OriginalListScreen.Row(
+                                        R.layout.item_notification_card,
+                                        row -> {
+                                            OriginalListScreen.text(
+                                                    row, R.id.tv_notif_title, t.subject);
+                                            OriginalListScreen.text(
+                                                    row,
+                                                    R.id.tv_notif_timestamp,
+                                                    "open".equals(t.status)
+                                                            ? "Đang chờ hỗ trợ"
+                                                            : t.status);
+                                            row.findViewById(R.id.view_unread_dot)
+                                                    .setVisibility(android.view.View.GONE);
+                                            row.setOnClickListener(
+                                                    v ->
+                                                            new androidx.appcompat.app.AlertDialog
+                                                                            .Builder(this)
+                                                                    .setTitle(t.subject)
+                                                                    .setMessage(
+                                                                            t.message
+                                                                                    + (t.admin_response
+                                                                                                    == null
+                                                                                            ? ""
+                                                                                            : "\n\n"
+                                                                                                  + "Phản hồi:"
+                                                                                                  + " "
+                                                                                                    + t.admin_response))
+                                                                    .setPositiveButton("Đóng", null)
+                                                                    .show());
+                                        }));
+                    ui.rows(rows);
+                    ui.more(page < pages, "Tải thêm", () -> load(page + 1));
                     ui.ready(items.isEmpty());
                 },
                 m -> {

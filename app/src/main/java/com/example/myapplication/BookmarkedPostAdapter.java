@@ -49,9 +49,8 @@ public class BookmarkedPostAdapter extends RecyclerView.Adapter<BookmarkedPostAd
             }
         });
 
-        holder.itemView.setOnClickListener(v -> 
-            Toast.makeText(v.getContext(), "Mở bài viết: " + item.getTitle(), Toast.LENGTH_SHORT).show()
-        );
+        holder.itemView.setOnClickListener(v -> v.getContext().startActivity(
+            new android.content.Intent(v.getContext(), PostDetailActivity.class).putExtra("post_id", item.getId())));
     }
 
     @Override

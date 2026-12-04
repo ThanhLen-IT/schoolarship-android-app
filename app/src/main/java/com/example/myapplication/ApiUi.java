@@ -88,8 +88,12 @@ final class ApiUi {
                     public void onFailure(Call<ApiResponse<T>> c, Throwable error) {
                         String sentToken = c.request().header("Authorization");
                         if (sentToken != null && !sentToken.equals(bearer(activity))) return;
-                        if (!c.isCanceled() && alive(activity))
-                            failure.accept("Không thể kết nối máy chủ. Vui lòng thử lại.");
+                        if (!c.isCanceled() && alive(activity)) {
+                            // Log categories only: never log bearer tokens, bodies or URL query strings.
+                            android.util.Log.w("GlobalSuccessNetwork", "host=" + c.request().url().host()
+                                    + " code=" + NetworkErrors.code(error));
+                            failure.accept(NetworkErrors.message(error));
+                        }
                     }
                 });
         return call;

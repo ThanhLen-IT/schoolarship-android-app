@@ -58,7 +58,9 @@ public class CommunityPost implements Serializable {
     private int commentCount;
 
     private int shareCount;
+    @com.google.gson.annotations.SerializedName(value="is_liked", alternate={"isLiked"})
     private boolean isLiked;
+    @com.google.gson.annotations.SerializedName(value="is_saved", alternate={"isSaved"})
     private boolean isSaved;
 
     public CommunityPost(
@@ -127,6 +129,8 @@ public class CommunityPost implements Serializable {
     public int getLikeCount() {
         return likeCount;
     }
+
+    public void setCommentCount(int count) { commentCount = count; }
 
     public int getCommentCount() {
         return commentCount;
