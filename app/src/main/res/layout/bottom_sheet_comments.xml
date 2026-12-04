@@ -77,7 +77,8 @@
         android:paddingBottom="8dp"
         android:background="@color/color_surface">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
             android:id="@+id/iv_user_comment_avatar"
             android:layout_width="32dp"
             android:layout_height="32dp"

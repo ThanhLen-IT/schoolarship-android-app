@@ -24,7 +24,8 @@
             android:background="@drawable/bg_welcome_button_secondary"
             android:padding="2dp">
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                 android:id="@+id/iv_author_avatar"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
