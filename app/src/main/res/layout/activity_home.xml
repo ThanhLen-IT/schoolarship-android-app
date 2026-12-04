@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -427,6 +428,15 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/tv_home_mentor_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/home_mentors_loading"
+                android:textColor="@color/color_text_hint"
+                android:textSize="12sp" />
+
             <!-- Mentor Cards Row (Two Columns) -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -439,6 +449,7 @@
                 <!-- Mentor Card A -->
                 <LinearLayout
                     android:id="@+id/card_mentor_1"
+                    android:visibility="gone"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -455,7 +466,9 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/home_mentor_avatar_a"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:scaleType="centerCrop"
@@ -472,6 +485,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:id="@+id/home_mentor_name_a"
                                 android:text="@string/sample_mentor_name_a"
                                 android:textColor="@color/color_text_primary"
                                 android:textSize="12sp"
@@ -481,6 +495,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:id="@+id/home_mentor_subtitle_a"
                                 android:text="@string/sample_mentor_spec_a"
                                 android:textColor="@color/color_text_hint"
                                 android:textSize="10sp"
@@ -492,7 +507,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@string/sample_mentor_desc_a"
+                        android:maxLines="3"
+                        android:ellipsize="end"
+                        android:id="@+id/home_mentor_bio_a"
+                                android:text="@string/sample_mentor_desc_a"
                         android:textColor="@color/color_text_primary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -500,6 +518,7 @@
                 <!-- Mentor Card B -->
                 <LinearLayout
                     android:id="@+id/card_mentor_2"
+                    android:visibility="gone"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -516,7 +535,9 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/home_mentor_avatar_b"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:scaleType="centerCrop"
@@ -533,6 +554,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:id="@+id/home_mentor_name_b"
                                 android:text="@string/sample_mentor_name_b"
                                 android:textColor="@color/color_text_primary"
                                 android:textSize="12sp"
@@ -542,6 +564,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:id="@+id/home_mentor_subtitle_b"
                                 android:text="@string/sample_mentor_spec_b"
                                 android:textColor="@color/color_text_hint"
                                 android:textSize="10sp"
@@ -553,7 +576,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@string/sample_mentor_desc_b"
+                        android:maxLines="3"
+                        android:ellipsize="end"
+                        android:id="@+id/home_mentor_bio_b"
+                                android:text="@string/sample_mentor_desc_b"
                         android:textColor="@color/color_text_primary"
                         android:textSize="11sp" />
                 </LinearLayout>

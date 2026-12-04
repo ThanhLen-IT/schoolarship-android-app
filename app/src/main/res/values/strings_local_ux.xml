@@ -43,4 +43,8 @@
     <string name="profile_local_caption">Bản xem thử · Hồ sơ và ảnh lưu trên thiết bị</string>
     <string name="profile_summary_empty">Thêm trường và ngành học của bạn</string>
     <string name="profile_save_error">Chưa lưu được hồ sơ. Vui lòng thử lại.</string>
+    <string name="home_mentors_loading">Đang tải mentor…</string>
+    <string name="home_mentors_empty">Chưa có mentor được duyệt.</string>
+    <string name="home_mentors_retry">Thử lại</string>
+    <string name="home_mentor_verified">Mentor đã được duyệt</string>
 </resources>

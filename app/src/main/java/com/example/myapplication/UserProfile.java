@@ -1,6 +1,8 @@
 package com.example.myapplication;
 
 public class UserProfile {
+    private String scholarship_id;
+    public String getScholarshipId() { return scholarship_id; }
     private String avg_rating, hourly_rate, calendly_link, qr_payment_url, scholarship_name;
     private int total_reviews;
     public String getAverageRating() { return avg_rating; }
