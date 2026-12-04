@@ -19,6 +19,7 @@ public class Scholarship implements Serializable {
             description,
             requirements,
             benefits;
+    private String country_label, funding_label, program_label, program_type;
     private List<String> majors;
     private Boolean is_expired;
 
@@ -75,7 +76,7 @@ public class Scholarship implements Serializable {
     }
 
     public String getCountry() {
-        return text(country);
+        return country_label == null ? text(country) : country_label;
     }
 
     public String getDegreeLevel() {
@@ -110,8 +111,14 @@ public class Scholarship implements Serializable {
     }
 
     public String getFundingType() {
-        return text(type);
+        return funding_label == null ? fundingLabel(type) : funding_label;
     }
+
+    static String fundingLabel(String value) {
+        if (value == null || value.isEmpty() || "unknown".equals(value)) return "Chưa xác định";
+        switch(value) {case "full":return "Toàn phần";case "partial":return "Bán phần";case "tuition":return "Toàn bộ học phí";case "other":return "Khác";default:return value;}
+    }
+    public String getProgramLabel() { return program_label == null ? "Chưa xác định" : program_label; }
 
     public String getDeadlineStr() {
         Date date = getDeadlineDate();

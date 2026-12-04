@@ -33,6 +33,7 @@ import java.util.function.BooleanSupplier;
 @LooperMode(LooperMode.Mode.PAUSED)
 public class ScholarshipDiscoveryTest {
     private MockWebServer server;
+    private volatile String lastPath = "";
     private Retrofit original;
     private Field retrofitField;
     private ActivityController<ScholarshipDiscoveryActivity> controller;
@@ -45,8 +46,9 @@ public class ScholarshipDiscoveryTest {
             @Override public MockResponse dispatch(RecordedRequest request) {
                 String body;
                 if (request.getPath().startsWith("/api/scholarships/filters")) {
-                    body = "{\"success\":true,\"data\":{\"countries\":[\"Japan\"],\"types\":[\"full\"],\"majors\":[],\"study_levels\":[\"bachelor\"]}}";
+                    body = "{\"success\":true,\"data\":{\"countries\":[\"Japan\"],\"types\":[\"full\"],\"program_types\":[\"exchange\"],\"type_options\":[{\"value\":\"full\",\"label\":\"Toàn phần\"}],\"program_options\":[{\"value\":\"exchange\",\"label\":\"Trao đổi ngắn hạn\"}],\"country_options\":[{\"value\":\"Japan\",\"label\":\"Nhật Bản\"}],\"majors\":[],\"study_levels\":[\"bachelor\"]}}";
                 } else {
+                    if (request.getPath().startsWith("/api/scholarships?")) lastPath = request.getPath();
                     StringBuilder rows = new StringBuilder();
                     for (int i = 1; i <= 6; i++) {
                         if (i > 1) rows.append(',');
@@ -132,4 +134,30 @@ public class ScholarshipDiscoveryTest {
         assertEquals(ScholarshipDiscoveryActivity.class.getName(), intent.getComponent().getClassName());
         assertEquals(8, loadDiscovery(intent).getAdapter().getItemCount());
     }
+    @Test public void programAndFundingUseSeparateCodesAndVietnameseLabelsThenClearTogether() throws Exception {
+        loadDiscovery(new Intent());
+        ScholarshipDiscoveryActivity activity=controller.get();
+        Field metadata=ScholarshipDiscoveryActivity.class.getDeclaredField("filterOptions");metadata.setAccessible(true);
+        await(() -> { try { return metadata.get(activity)!=null; } catch(Exception e) { return false; } });
+        Field header=ScholarshipDiscoveryActivity.class.getDeclaredField("headerView");header.setAccessible(true);
+        View view=(View)header.get(activity);
+        TextView program=view.findViewById(R.id.btn_filter_program),funding=view.findViewById(R.id.btn_filter_funding);
+        program.performClick();
+        androidx.appcompat.app.AlertDialog dialog=(androidx.appcompat.app.AlertDialog)org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertEquals("Trao đổi ngắn hạn",dialog.getListView().getAdapter().getItem(1));
+        dialog.getListView().performItemClick(null,1,1);
+        await(() -> lastPath.contains("program_type=exchange"));
+        assertFalse(lastPath.contains("type=full"));
+        funding.performClick();
+        dialog=(androidx.appcompat.app.AlertDialog)org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertEquals("Toàn phần",dialog.getListView().getAdapter().getItem(1));
+        dialog.getListView().performItemClick(null,1,1);
+        await(() -> lastPath.contains("program_type=exchange")&&lastPath.contains("type=full"));
+        assertEquals("Toàn phần",funding.getText().toString());
+        assertEquals("Trao đổi ngắn hạn",program.getText().toString());
+        view.findViewById(R.id.btn_clear_filters).performClick();
+        await(() -> !lastPath.contains("program_type=")&&!lastPath.contains("type=full"));
+        assertEquals("Chương trình",program.getText().toString());
+    }
+
 }

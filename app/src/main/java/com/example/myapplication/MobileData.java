@@ -3,8 +3,10 @@ package com.example.myapplication;
 import java.util.List;
 
 public final class MobileData {
+    public static class Option { public String value, label; }
     public static class Filters {
-        public List<String> countries, types, majors, study_levels;
+        public List<String> countries, types, majors, study_levels, program_types;
+        public List<Option> country_options, type_options, program_options;
     }
 
     public static class Conversation {
