@@ -140,14 +140,16 @@ public class ScholarshipLifecycleUiTest {
         Field header = ScholarshipDiscoveryActivity.class.getDeclaredField("headerView");
         header.setAccessible(true);
         View view = (View) header.get(a);
-        view.findViewById(R.id.btn_filter_availability).performClick();
+        view.findViewById(R.id.btn_filter_deadline).performLongClick();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         AlertDialog dialog = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         dialog.getListView().performItemClick(null, 2, 2);
         await(() -> browsePath.contains("availability=expired"));
-        assertEquals(
-                "Đã hết hạn",
-                ((TextView) view.findViewById(R.id.btn_filter_availability)).getText().toString());
+        assertTrue(
+                view.findViewById(R.id.btn_filter_deadline)
+                        .getContentDescription()
+                        .toString()
+                        .contains("Đã hết hạn"));
         Field footer = ScholarshipDiscoveryActivity.class.getDeclaredField("footerView");
         footer.setAccessible(true);
         View foot = (View) footer.get(a);
@@ -215,13 +217,11 @@ public class ScholarshipLifecycleUiTest {
                         new Intent().putExtra("mentor_id", "9").putExtra("scholarship_id", "7"));
         await(
                 () ->
-                        find(
-                                        a.getWindow().getDecorView(),
-                                        TextView.class,
-                                        "Học bổng đã hết hạn. Không thể đăng ký mentoring mới cho"
-                                                + " kỳ này; hồ sơ đang có vẫn tiếp tục.")
-                                != null);
-        assertNull(find(a.getWindow().getDecorView(), Button.class, "Gửi hồ sơ tới Mentor"));
-        assertNotNull(find(a.getWindow().getDecorView(), Button.class, "Mở cuộc trò chuyện"));
+                        "Học bổng đã hết hạn"
+                                .contentEquals(
+                                        ((Button) a.findViewById(R.id.btn_register_mentee))
+                                                .getText()));
+        assertFalse(a.findViewById(R.id.btn_register_mentee).isEnabled());
+        assertTrue(a.findViewById(R.id.btn_message_user).isEnabled());
     }
 }

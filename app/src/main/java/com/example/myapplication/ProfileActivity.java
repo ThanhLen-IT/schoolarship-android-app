@@ -68,6 +68,10 @@ public class ProfileActivity extends AppCompatActivity {
         updateProfileModeUI();
 
         findViewById(R.id.btn_toggle_user_mode).setVisibility(View.GONE);
+        ((TextView) findViewById(R.id.tv_mentor_ranking_value)).setText("Chọn học bổng để xem Top 8");
+        ((android.widget.ProgressBar) findViewById(R.id.progress_mentor_xp)).setProgress(0);
+        ((TextView) findViewById(R.id.tv_mentor_xp_value)).setText("Chưa có dữ liệu XP");
+        OriginalUi.replaceText(findViewById(R.id.main), getString(R.string.mentor_xp_next_goal), "");
 
         // Menu click listeners
         View menuRoleAction = findViewById(R.id.menu_role_action);

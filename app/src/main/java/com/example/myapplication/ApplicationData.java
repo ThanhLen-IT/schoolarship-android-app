@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 public class ApplicationData {
+    public String mentor_avatar_url, mentee_avatar_url, mentor_username, mentee_username;
     public String id,
             mentor_id,
             mentee_id,

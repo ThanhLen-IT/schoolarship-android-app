@@ -246,7 +246,7 @@
                         android:id="@+id/tv_mentor_ranking_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Chọn học bổng để xem Top 8"
+                        android:text="#108 / 120 Mentor"
                         android:textColor="@color/color_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -267,7 +267,7 @@
                         android:layout_weight="1"
                         android:progress="85"
                         android:max="100"
-                        android:progressTint="@color/color_primary"  android:visibility="gone" />
+                        android:progressTint="@color/color_primary" />
 
                     <TextView
                         android:id="@+id/tv_mentor_xp_value"
@@ -277,7 +277,7 @@
                         android:text="@string/mentor_xp_progress"
                         android:textColor="@color/color_text_primary"
                         android:textSize="12sp"
-                        android:textStyle="bold"  android:visibility="gone" />
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
@@ -287,7 +287,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/mentor_xp_next_goal"
                     android:textColor="@color/color_text_hint"
-                    android:textSize="11sp"  android:visibility="gone" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <!-- 4. Personal Utilities Section -->
@@ -463,6 +463,11 @@
                     android:layout_height="1dp"
                     android:background="@color/color_border" />
 
+                <!-- Row 1B: Quản lý Mentee (Visibile ONLY for Verified Mentor) -->
+
+
+
+
                 <!-- Row 4: Account Settings -->
                 <LinearLayout
                     android:id="@+id/menu_account_settings"
@@ -499,6 +504,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="@color/color_border" />
+
+                <!-- Row 1B: Quản lý Mentee (Visibile ONLY for Verified Mentor) -->
+
+
+
 
                 <!-- Row 5: Help Center -->
                 <LinearLayout

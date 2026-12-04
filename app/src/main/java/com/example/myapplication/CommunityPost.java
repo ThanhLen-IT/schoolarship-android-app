@@ -128,6 +128,8 @@ public class CommunityPost implements Serializable {
         return likeCount;
     }
 
+    public void setCommentCount(int count) { commentCount = count; }
+
     public int getCommentCount() {
         return commentCount;
     }

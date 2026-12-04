@@ -135,7 +135,13 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         btnFilterDeadline = screenView(R.id.btn_filter_deadline);
         tvSort = screenView(R.id.tv_sort);
         btnAvailability = screenView(R.id.btn_filter_availability);
-        btnAvailability.setOnClickListener(v -> showAvailability());
+        if (btnAvailability != null) btnAvailability.setOnClickListener(v -> showAvailability());
+        else
+            btnFilterDeadline.setOnLongClickListener(
+                    v -> {
+                        showAvailability();
+                        return true;
+                    });
 
         EditText etSearch = screenView(R.id.et_scholarship_search);
 
@@ -547,7 +553,10 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         if ("expired".equals(availability)) label = "Đã hết hạn";
         if ("unknown".equals(availability)) label = "Chưa rõ hạn";
         if ("all".equals(availability)) label = "Tất cả hạn nộp";
-        btnAvailability.setText(label);
+        if (btnAvailability != null) btnAvailability.setText(label);
+        else
+            btnFilterDeadline.setContentDescription(
+                    "Hạn nộp: " + label + ". Nhấn giữ để chọn tình trạng.");
     }
 
     private void showAvailability() {

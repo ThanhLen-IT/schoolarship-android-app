@@ -65,10 +65,14 @@ public class PersonalProfileActivity extends AppCompatActivity {
                     v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                     return insets;
                 });
+        OriginalUi.clearProfileSamples(this);
         findViewById(R.id.btn_profile_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_profile_settings)
                 .setOnClickListener(
                         v -> startActivity(new Intent(this, AccountSettingsActivity.class)));
+        findViewById(R.id.layout_visitor_actions).setVisibility(View.GONE);
+        findViewById(R.id.btn_edit_profile).setVisibility(View.VISIBLE);
+        findViewById(R.id.btn_edit_profile).setOnClickListener(v -> editProfile(null));
         Button edit = findViewById(R.id.btn_follow_user);
         edit.setText("Chỉnh sửa hồ sơ");
         edit.setOnClickListener(v -> editProfile(null));
@@ -134,27 +138,25 @@ public class PersonalProfileActivity extends AppCompatActivity {
         if (editor != null && editor.isShowing()) return;
         fields.clear();
         SharedPreferences prefs = ProfileStore.prefs(this);
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(32, 16, 32, 16);
-        field(
-                box,
-                "username",
-                "Username (@len123, 3–30 ký tự)",
-                UsernameText.display(prefs.getString("username", "")),
-                31,
-                false);
-        field(box, "full_name", "Họ tên", prefs.getString("name", ""), 100, false);
-        field(box, "university", "Trường học", prefs.getString("university", ""), 150, false);
-        field(box, "major", "Ngành học", prefs.getString("major", ""), 150, false);
-        field(box, "bio", "Giới thiệu", prefs.getString("bio", ""), 3000, true);
-        field(
-                box,
-                "skills",
-                "Kỹ năng (phân cách bằng dấu phẩy)",
-                prefs.getString("skills", ""),
-                2430,
-                true);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_profile_fields, null, false);
+        String[] keys = {"full_name", "username", "bio", "university", "major", "skills"};
+        int[] ids = {R.id.et_edit_name, R.id.et_edit_headline, R.id.et_edit_bio, R.id.et_edit_school, R.id.et_edit_major, R.id.et_edit_exp_role};
+        String[] stored = {"name", "username", "bio", "university", "major", "skills"};
+        int[] limits = {100, 31, 3000, 150, 150, 2430};
+        for (int i = 0; i < keys.length; i++) {
+            EditText input = dialogView.findViewById(ids[i]);
+            input.setText(prefs.getString(stored[i], ""));
+            input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(limits[i])});
+            fields.put(keys[i], input);
+        }
+        fields.get("username").setHint("@username (3–30 ký tự)");
+        fields.get("skills").setHint("Kỹ năng, phân cách bằng dấu phẩy");
+        OriginalUi.replaceText(dialogView, "Dòng trạng thái (Headline / Tiêu đề phụ)", "Username");
+        OriginalUi.replaceText(dialogView, "Kinh nghiệm - Chức danh", "Kỹ năng");
+        EditText unsupported = dialogView.findViewById(R.id.et_edit_exp_org);
+        android.view.ViewGroup parent = (android.view.ViewGroup) unsupported.getParent();
+        int index = parent.indexOfChild(unsupported);
+        parent.removeViewAt(index); parent.removeViewAt(index - 1);
         if (draft != null)
             for (Map.Entry<String, EditText> entry : fields.entrySet())
                 entry.getValue()
@@ -162,12 +164,11 @@ public class PersonalProfileActivity extends AppCompatActivity {
                                 draft.getString(
                                         "edit_" + entry.getKey(),
                                         entry.getValue().getText().toString()));
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(box);
+
         editor =
                 new AlertDialog.Builder(this)
                         .setTitle("Chỉnh sửa hồ sơ")
-                        .setView(scroll)
+                        .setView(dialogView)
                         .setNegativeButton("Hủy", null)
                         .setPositiveButton("Lưu", null)
                         .create();
@@ -238,7 +239,7 @@ public class PersonalProfileActivity extends AppCompatActivity {
                 prefs.getString("university", ""),
                 "Chưa cập nhật trường học");
         text(R.id.tv_education_major, prefs.getString("major", ""), "Chưa cập nhật ngành học");
-        text(R.id.tv_profile_skills, prefs.getString("skills", ""), "Chưa cập nhật kỹ năng");
+        text(R.id.tv_experience_role, prefs.getString("skills", ""), "Chưa cập nhật kỹ năng");
         findViewById(R.id.iv_profile_verified)
                 .setVisibility(
                         prefs.getBoolean("verified_mentor", false) ? View.VISIBLE : View.GONE);

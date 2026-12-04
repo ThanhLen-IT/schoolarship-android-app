@@ -8,8 +8,8 @@ import java.util.*;
 public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity {
     public static final String EXTRA_CHAT_NAME = "extra_chat_name",
             EXTRA_CHAT_AVATAR = "extra_chat_avatar";
-    private MobileScreen ui;
-    private String cid, self, latest, oldest, pendingKey;
+    private OriginalListScreen ui;
+    private String cid, self, latest, oldest, pendingKey, peerAvatar;
     private boolean loading, older = true, sending, active, refreshPending;
     private final Handler poll = new Handler(Looper.getMainLooper());
     private final Runnable refresh = () -> load(false);
@@ -29,7 +29,7 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
                 }
             };
     private EditText input;
-    private Button send;
+    private android.view.View send;
     private final List<MobileData.Message> items = new ArrayList<>();
     private retrofit2.Call<?> activeCall;
 
@@ -38,21 +38,34 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
         super.onCreate(b);
         cid = getIntent().getStringExtra("conversation_id");
         ui =
-                new MobileScreen(
-                        this,
-                        getIntent().getStringExtra("peer_name") == null
-                                ? "Trò chuyện"
-                                : getIntent().getStringExtra("peer_name"));
+                new OriginalListScreen(
+                        this, R.layout.activity_chat_detail, R.id.message_list, R.id.btn_back);
         if (cid == null) {
             finish();
             return;
         }
-        input = new EditText(this);
-        input.setHint("Nhập tin nhắn…");
+        String peer = getIntent().getStringExtra("peer_name");
+        if (peer == null) peer = getIntent().getStringExtra(EXTRA_CHAT_NAME);
+        ((TextView) findViewById(R.id.tv_chat_name)).setText(peer == null ? "Trò chuyện" : peer);
+        // Presence is not supplied by this API; do not claim the peer is online.
+        ((android.view.View) findViewById(R.id.tv_chat_status).getParent())
+                .setVisibility(android.view.View.GONE);
+        peerAvatar = getIntent().getStringExtra("peer_avatar_url");
+        RemoteImage.show(findViewById(R.id.iv_chat_avatar), peerAvatar);
+        input = findViewById(R.id.et_message);
         input.setFilters(
                 new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(4000)});
-        ui.footer.addView(input);
-        send = ui.button(ui.footer, "Gửi", () -> send());
+        send = findViewById(R.id.btn_send);
+        send.setOnClickListener(v -> send());
+        ui.list.addOnScrollListener(
+                new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+                    @Override
+                    public void onScrolled(
+                            androidx.recyclerview.widget.RecyclerView list, int dx, int dy) {
+                        if (dy < 0 && !list.canScrollVertically(-1) && older && !loading)
+                            load(true);
+                    }
+                });
         if (b != null) {
             pendingKey = b.getString("pending_key");
             input.setText(b.getString("draft", ""));
@@ -147,16 +160,35 @@ public class ChatDetailActivity extends androidx.appcompat.app.AppCompatActivity
     }
 
     private void render(boolean bottom) {
-        ui.rows.removeAllViews();
-        if (older && !items.isEmpty()) ui.button(ui.rows, "Tin nhắn cũ hơn", () -> load(true));
+        androidx.recyclerview.widget.LinearLayoutManager manager =
+                (androidx.recyclerview.widget.LinearLayoutManager) ui.list.getLayoutManager();
+        int first = manager.findFirstVisibleItemPosition();
+        android.view.View anchor = first < 0 ? null : manager.findViewByPosition(first);
+        int offset = anchor == null ? 0 : anchor.getTop();
+        List<OriginalListScreen.Row> rows = new ArrayList<>();
         for (MobileData.Message m : items) {
-            LinearLayout row = ui.card();
-            ui.text(row, Objects.equals(self, m.sender_id) ? "Bạn" : "Người đối thoại", 12);
-            ui.text(row, m.message, 16);
-            ui.text(row, m.created_at, 11);
+            rows.add(
+                    new OriginalListScreen.Row(
+                            Objects.equals(self, m.sender_id)
+                                    ? R.layout.item_chat_outgoing
+                                    : R.layout.item_chat_incoming,
+                            row -> {
+                                if (row.findViewById(R.id.iv_sender_avatar) != null)
+                                    RemoteImage.show(
+                                            row.findViewById(R.id.iv_sender_avatar), peerAvatar);
+                                OriginalListScreen.text(row, R.id.tv_message_text, m.message);
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_message_time,
+                                        OriginalUi.date(m.created_at, "HH:mm"));
+                            }));
         }
+        ui.rows(rows);
+        ui.more(older && !items.isEmpty(), "Tin nhắn cũ hơn", () -> load(true));
         ui.ready(items.isEmpty());
-        if (bottom) ui.scroll.post(() -> ui.scroll.fullScroll(android.view.View.FOCUS_DOWN));
+        if (bottom && !items.isEmpty())
+            ui.list.post(() -> manager.scrollToPositionWithOffset(items.size() - 1, 0));
+        else if (first >= 0) manager.scrollToPositionWithOffset(first, offset);
     }
 
     private void send() {

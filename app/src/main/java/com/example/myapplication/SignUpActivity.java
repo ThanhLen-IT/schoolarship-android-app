@@ -58,6 +58,11 @@ public class SignUpActivity extends AppCompatActivity {
             btnBack.setOnClickListener(v -> finish());
         }
 
+        // These original design fields have no supported backend persistence yet.
+        findViewById(R.id.et_phone).setEnabled(false);
+        ((EditText) findViewById(R.id.et_phone)).setHint("Chưa hỗ trợ lưu số điện thoại");
+        findViewById(R.id.et_birth_date).setEnabled(false);
+        ((EditText) findViewById(R.id.et_birth_date)).setHint("Chưa hỗ trợ lưu ngày sinh");
         // Birth Date Picker Dialog
         TextInputEditText etBirthDate = findViewById(R.id.et_birth_date);
         if (etBirthDate != null) {

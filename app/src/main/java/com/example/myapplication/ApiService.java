@@ -153,6 +153,14 @@ public interface ApiService {
     @GET("api/mentoring/applications/mine")
     Call<ApiResponse<List<ApplicationData>>> myApplications(@Header("Authorization") String token);
 
+    @GET("api/mentoring/applications/mine")
+    Call<ApiResponse<List<ApplicationData>>> myApplications(
+            @Header("Authorization") String token, @Query("page") int page,
+            @Query("limit") int limit, @Query("viewer_role") String role);
+
+    @GET("api/mentoring/applications/{id}")
+    Call<ApiResponse<ApplicationData>> application(@Header("Authorization") String token, @Path("id") String id);
+
     @GET("api/scholarships/filters")
     Call<ApiResponse<MobileData.Filters>> filters();
 

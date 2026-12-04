@@ -1,0 +1,81 @@
+package com.example.myapplication;
+
+import android.app.Activity;
+import android.view.*;
+import android.widget.*;
+import androidx.recyclerview.widget.*;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import java.util.*;
+
+/** Latest design's bottom sheet; API data only, retry retains the user's draft. */
+final class CommentsBottomSheet {
+    private final Activity owner;
+    private final CommunityPost post;
+    private final BottomSheetDialog dialog;
+    private final List<PostComment> items = new ArrayList<>();
+    private final TextView title;
+    private final EditText input;
+    private final View send;
+    private final RecyclerView list;
+    private final Runnable changed;
+    private int page, pages = 1;
+    private boolean loading;
+    private final RecyclerView.Adapter<RecyclerView.ViewHolder> adapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        public int getItemCount() { return items.size(); }
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
+            return new RecyclerView.ViewHolder(LayoutInflater.from(owner).inflate(R.layout.item_comment_row, parent, false)) {};
+        }
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            PostComment row = items.get(position);
+            OriginalListScreen.text(holder.itemView, R.id.tv_comment_author, row.user_name);
+            OriginalListScreen.text(holder.itemView, R.id.tv_comment_text, row.content);
+            OriginalListScreen.text(holder.itemView, R.id.tv_comment_time, OriginalUi.date(row.created_at, "dd/MM/yyyy HH:mm"));
+            RemoteImage.show(holder.itemView.findViewById(R.id.iv_comment_avatar), row.user_avatar);
+        }
+    };
+    static void show(Activity owner, CommunityPost post, Runnable changed) { new CommentsBottomSheet(owner, post, changed); }
+    private CommentsBottomSheet(Activity owner, CommunityPost post, Runnable changed) {
+        this.owner = owner; this.post = post; this.changed = changed;
+        dialog = new BottomSheetDialog(owner);
+        View view = owner.getLayoutInflater().inflate(R.layout.bottom_sheet_comments, null);
+        dialog.setContentView(view);
+        title = view.findViewById(R.id.tv_comments_title);
+        input = view.findViewById(R.id.et_comment_input);
+        send = view.findViewById(R.id.btn_send_comment);
+        list = view.findViewById(R.id.recycler_comments);
+        list.setLayoutManager(new LinearLayoutManager(owner)); list.setAdapter(adapter);
+        RemoteImage.show(view.findViewById(R.id.iv_user_comment_avatar), ProfileStore.prefs(owner).getString("avatar", ""));
+        view.findViewById(R.id.btn_close_comments_sheet).setOnClickListener(v -> dialog.dismiss());
+        title.setOnClickListener(v -> load(page < pages ? page + 1 : 1));
+        list.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            public void onScrolled(RecyclerView view, int dx, int dy) {
+                if (dy > 0 && !view.canScrollVertically(1) && page < pages) load(page + 1);
+            }
+        });
+        send.setOnClickListener(v -> {
+            if (!ApiUi.requireLogin(owner)) return;
+            String text = input.getText().toString().trim();
+            if (text.isEmpty() || text.length() > 3000) { input.setError("Bình luận cần 1–3000 ký tự."); return; }
+            send.setEnabled(false);
+            ApiUi.request(owner, ApiClient.getApiService().addComment(ApiUi.bearer(owner), post.getId(), MobileForms.body("content", text)),
+                response -> { send.setEnabled(true); if (input.getText().toString().trim().equals(text)) input.setText(""); load(1); },
+                message -> { send.setEnabled(true); ApiUi.error(owner, message); });
+        });
+        dialog.show(); load(1);
+    }
+    private void load(int next) {
+        if (loading || !dialog.isShowing()) return;
+        loading = true; send.setEnabled(false); title.setText("Đang tải bình luận…");
+        ApiUi.request(owner, ApiClient.getApiService().getComments(post.getId(), next, 50), result -> {
+            loading = false; send.setEnabled(true);
+            if (!dialog.isShowing()) return;
+            if (next == 1) items.clear();
+            if (result.getData() != null) items.addAll(result.getData());
+            page = next; pages = result.getTotalPages() == null ? page : result.getTotalPages();
+            adapter.notifyDataSetChanged();
+            if (result.getTotal() != null) { post.setCommentCount(result.getTotal()); changed.run(); }
+            title.setOnClickListener(v -> load(page < pages ? page + 1 : 1));
+            title.setText("Bình luận (" + (result.getTotal() == null ? items.size() : result.getTotal()) + ")" + (page < pages ? " · Tải thêm" : ""));
+        }, message -> { loading = false; send.setEnabled(true); title.setText(message + " · Chạm để thử lại"); title.setOnClickListener(v -> load(next)); });
+    }
+}

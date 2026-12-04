@@ -54,20 +54,19 @@ public class MentorReviewActivity extends AppCompatActivity {
 
         View rootView = findViewById(R.id.main);
         if (rootView != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
-                Insets systemBars = insets.getInsets(
-                        WindowInsetsCompat.Type.systemBars()
-                );
+            ViewCompat.setOnApplyWindowInsetsListener(
+                    rootView,
+                    (v, insets) -> {
+                        Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
 
-                v.setPadding(
-                        systemBars.left,
-                        systemBars.top,
-                        systemBars.right,
-                        systemBars.bottom
-                );
+                        v.setPadding(
+                                systemBars.left,
+                                systemBars.top,
+                                systemBars.right,
+                                systemBars.bottom);
 
-                return insets;
-            });
+                        return insets;
+                    });
         }
 
         // Back Button
@@ -86,10 +85,15 @@ public class MentorReviewActivity extends AppCompatActivity {
         if (tvScholarshipName != null && !TextUtils.isEmpty(scholarshipName)) {
             tvScholarshipName.setText(scholarshipName);
         }
-        if (tvMentorServices != null && !TextUtils.isEmpty(services)) {
-            tvMentorServices.setText(services);
-        }
+        if (tvMentorServices != null)
+            tvMentorServices.setText(
+                    !TextUtils.isEmpty(services)
+                            ? services
+                            : getIntent().getStringExtra(EXTRA_MENTOR_NAME));
 
+        findViewById(R.id.btn_upload_evidence).setVisibility(View.GONE);
+        findViewById(R.id.cb_anonymous_review).setVisibility(View.GONE);
+        // The existing review API accepts rating/comment, not evidence or anonymous publishing.
         // Setup 5-Star Rating System
         setupStarRating();
 
@@ -97,17 +101,18 @@ public class MentorReviewActivity extends AppCompatActivity {
         tvEvidenceFileName = findViewById(R.id.tv_evidence_filename);
         View btnUploadEvidence = findViewById(R.id.btn_upload_evidence);
 
-        evidencePickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                        Uri uri = result.getData().getData();
-                        if (uri != null) {
-                            handleSelectedEvidence(uri);
-                        }
-                    }
-                }
-        );
+        evidencePickerLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.StartActivityForResult(),
+                        result -> {
+                            if (result.getResultCode() == Activity.RESULT_OK
+                                    && result.getData() != null) {
+                                Uri uri = result.getData().getData();
+                                if (uri != null) {
+                                    handleSelectedEvidence(uri);
+                                }
+                            }
+                        });
 
         if (btnUploadEvidence != null) {
             btnUploadEvidence.setOnClickListener(v -> openEvidencePicker());
@@ -119,26 +124,37 @@ public class MentorReviewActivity extends AppCompatActivity {
         cbAnonymous = findViewById(R.id.cb_anonymous_review);
 
         if (etReviewContent != null && tvCharCounter != null) {
-            etReviewContent.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            etReviewContent.addTextChangedListener(
+                    new TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(
+                                CharSequence s, int start, int count, int after) {}
 
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    int length = s.length();
-                    tvCharCounter.setText(String.format(Locale.getDefault(), "%d ký tự", length));
-                    if (length >= 50) {
-                        tvCharCounter.setTextColor(Color.parseColor("#15803D"));
-                    } else {
-                        tvCharCounter.setTextColor(Color.parseColor("#64748B"));
-                    }
-                }
+                        @Override
+                        public void onTextChanged(
+                                CharSequence s, int start, int before, int count) {
+                            int length = s.length();
+                            tvCharCounter.setText(
+                                    String.format(Locale.getDefault(), "%d ký tự", length));
+                            if (length >= 50) {
+                                tvCharCounter.setTextColor(Color.parseColor("#15803D"));
+                            } else {
+                                tvCharCounter.setTextColor(Color.parseColor("#64748B"));
+                            }
+                        }
 
-                @Override
-                public void afterTextChanged(Editable s) {}
-            });
+                        @Override
+                        public void afterTextChanged(Editable s) {}
+                    });
         }
 
+        etReviewContent.setFilters(
+                new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(2000)});
+        etReviewContent.setHint("Nhận xét về quá trình mentoring (không bắt buộc)");
+        if (savedInstanceState != null) {
+            updateStarRating(savedInstanceState.getInt("rating", 5));
+            etReviewContent.setText(savedInstanceState.getString("comment", ""));
+        }
         // Submit Button
         Button btnSubmit = findViewById(R.id.btn_submit_review);
         if (btnSubmit != null) {
@@ -205,7 +221,8 @@ public class MentorReviewActivity extends AppCompatActivity {
                         fileName = cursor.getString(nameIndex);
                     }
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
         if (fileName == null) {
             fileName = uri.getPath();
@@ -220,19 +237,36 @@ public class MentorReviewActivity extends AppCompatActivity {
     }
 
     private void submitReview() {
-        String content = etReviewContent != null ? etReviewContent.getText().toString().trim() : "";
-
-        if (content.length() < 50) {
-            Toast.makeText(this, R.string.error_min_50_chars, Toast.LENGTH_LONG).show();
-            if (etReviewContent != null) {
-                etReviewContent.requestFocus();
-            }
+        if (!ApiUi.requireLogin(this)) return;
+        String application = getIntent().getStringExtra("application_id"),
+                mentor = getIntent().getStringExtra("mentor_id");
+        if (application == null || mentor == null) {
+            ApiUi.error(this, "Hãy mở đánh giá từ hồ sơ mentoring đã hoàn tất.");
             return;
         }
+        java.util.Map<String, Object> body = new java.util.HashMap<>();
+        body.put("application_id", application);
+        body.put("rating", selectedRating);
+        body.put("comment", etReviewContent.getText().toString().trim());
+        Button submit = findViewById(R.id.btn_submit_review);
+        submit.setEnabled(false);
+        ApiUi.request(
+                this,
+                ApiClient.getApiService().review(ApiUi.bearer(this), mentor, body),
+                r -> {
+                    ApiUi.error(this, "Đã gửi đánh giá Mentor.");
+                    finish();
+                },
+                message -> {
+                    submit.setEnabled(true);
+                    ApiUi.error(this, message);
+                });
+    }
 
-        boolean isAnonymous = cbAnonymous != null && cbAnonymous.isChecked();
-
-        Toast.makeText(this, "Gửi đánh giá Mentor " + selectedRating + "⭐ thành công!", Toast.LENGTH_LONG).show();
-        finish();
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putInt("rating", selectedRating);
+        state.putString("comment", etReviewContent.getText().toString());
+        super.onSaveInstanceState(state);
     }
 }

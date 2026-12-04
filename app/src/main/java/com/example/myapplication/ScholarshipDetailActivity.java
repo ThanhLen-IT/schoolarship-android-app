@@ -59,6 +59,9 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                                                     MentorRankingActivity.EXTRA_SCHOLARSHIP_NAME,
                                                     scholarship.getTitle()));
                         });
+        ((TextView) findViewById(R.id.tv_detail_comments_heading)).setText("Thảo luận tại Cộng đồng");
+        findViewById(R.id.layout_detail_comment_heading).setOnClickListener(v -> startActivity(new Intent(this, CommunityActivity.class)));
+        for (int id : new int[] {R.id.detail_mentor_card_0, R.id.detail_mentor_card_1, R.id.detail_mentor_card_2}) findViewById(id).setVisibility(android.view.View.GONE);
         Button apply = findViewById(R.id.btn_apply_now);
         apply.setText(R.string.official_scholarship_button);
         apply.setOnClickListener(
@@ -90,6 +93,7 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         load();
+        loadMentors();
     }
 
     private void load() {
@@ -150,6 +154,31 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                             description.setOnClickListener(null);
                         },
                         this::showError);
+    }
+
+    private void loadMentors() {
+        if (scholarshipId == null) return;
+        TextView heading = findViewById(R.id.tv_detail_mentors_heading);
+        heading.setText("Đang tải mentor…");
+        ApiUi.request(this, ApiClient.getApiService().mentors(scholarshipId, null, 1, 3), response -> {
+            java.util.List<UserProfile> rows = response.getData();
+            int[] cards = {R.id.detail_mentor_card_0, R.id.detail_mentor_card_1, R.id.detail_mentor_card_2};
+            int[] names = {R.id.detail_mentor_name_0, R.id.detail_mentor_name_1, R.id.detail_mentor_name_2};
+            int[] info = {R.id.detail_mentor_info_0, R.id.detail_mentor_info_1, R.id.detail_mentor_info_2};
+            int[] avatar = {R.id.detail_mentor_avatar_0, R.id.detail_mentor_avatar_1, R.id.detail_mentor_avatar_2};
+            int[] open = {R.id.detail_mentor_open_0, R.id.detail_mentor_open_1, R.id.detail_mentor_open_2};
+            heading.setText(rows == null || rows.isEmpty() ? "Chưa có mentor đã duyệt cho học bổng này" : "Mentors");
+            for (int i = 0; i < cards.length; i++) {
+                findViewById(cards[i]).setVisibility(rows != null && i < rows.size() ? android.view.View.VISIBLE : android.view.View.GONE);
+                if (rows == null || i >= rows.size()) continue;
+                UserProfile mentor = rows.get(i);
+                ((TextView) findViewById(names[i])).setText(mentor.getFullName());
+                ((TextView) findViewById(info[i])).setText(UsernameText.display(mentor.getUsername()));
+                RemoteImage.show(findViewById(avatar[i]), mentor.getAvatarUrl());
+                findViewById(open[i]).setOnClickListener(v -> startActivity(new Intent(this, MentorDetailActivity.class)
+                    .putExtra("mentor_id", mentor.getId()).putExtra("scholarship_id", scholarshipId)));
+            }
+        }, message -> { heading.setText(message + " · Chạm để thử lại"); heading.setOnClickListener(v -> loadMentors()); });
     }
 
     private void showError(String message) {

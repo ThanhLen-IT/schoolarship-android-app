@@ -77,7 +77,7 @@ public class CreatePostActivity extends AppCompatActivity {
         // Inputs & Preview
         etPostContent = findViewById(R.id.et_post_content);
         ivMediaPreview = findViewById(R.id.iv_selected_media_preview);
-        titleInput = findViewById(R.id.et_post_title);
+        titleInput = null;
         if (savedInstanceState != null) {
             imageUrl = savedInstanceState.getString("draft_image_url", "");
             RemoteImage.show(ivMediaPreview, imageUrl);
@@ -205,9 +205,10 @@ public class CreatePostActivity extends AppCompatActivity {
     private void attemptPublish() {
         if (!ApiUi.requireLogin(this)) return;
         String content = etPostContent.getText().toString().trim(),
-                title = titleInput.getText().toString().trim();
+                title = content.split("\\R", 2)[0];
+        if (title.length() > 255) title = title.substring(0, 255);
         if (title.isEmpty() || title.length() > 255) {
-            titleInput.setError("Tiêu đề cần từ 1–255 ký tự.");
+            etPostContent.setError("Vui lòng nhập nội dung bài viết.");
             return;
         }
         if (content.isEmpty() || content.length() > 20000) {

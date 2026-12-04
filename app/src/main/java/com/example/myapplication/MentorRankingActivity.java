@@ -124,29 +124,9 @@ public class MentorRankingActivity extends AppCompatActivity {
             recyclerView.setAdapter(adapter);
         }
 
-        // Filter TextWatchers
-        findViewById(R.id.btn_more_ranking)
-                .setOnClickListener(
-                        v -> {
-                            if (!loadingRanking
-                                    && !selectedScholarshipId.isEmpty()
-                                    && rankingPage < rankingPages)
-                                fetchMentorRankingFromApi(
-                                        Integer.parseInt(selectedScholarshipId), rankingPage + 1);
-                        });
-        findViewById(R.id.btn_mentor_directory)
-                .setOnClickListener(
-                        v ->
-                                startActivity(
-                                        new Intent(this, MentorDirectoryActivity.class)
-                                                .putExtra("scholarship_id", selectedScholarshipId)
-                                                .putExtra(
-                                                        "scholarship_title",
-                                                        selectedScholarshipId.isEmpty()
-                                                                ? ""
-                                                                : tvScholarshipTitle
-                                                                        .getText()
-                                                                        .toString())));
+        // PR #12's original table and controls; directory is available from the scholarship field
+        // menu.
+        registerForContextMenu(tvScholarshipTitle);
         setupFilterListeners();
         if (selectedScholarshipId.isEmpty()) updateScholarship();
         else {
@@ -165,6 +145,7 @@ public class MentorRankingActivity extends AppCompatActivity {
                                     Integer.parseInt(selectedScholarshipId), rankingPage + 1);
                     }
                 });
+        /* Paging remains available from the ranking list scroll listener.
         tvScholarshipTitle.setOnLongClickListener(
                 v -> {
                     if (!loadingRanking
@@ -175,6 +156,7 @@ public class MentorRankingActivity extends AppCompatActivity {
                     return true;
                 });
 
+        */
         // Setup Bottom Navigation
         setupBottomNavigation();
     }
@@ -313,9 +295,7 @@ public class MentorRankingActivity extends AppCompatActivity {
     }
 
     private void applyFilters() {
-        findViewById(R.id.btn_more_ranking)
-                .setVisibility(
-                        !loadingRanking && rankingPage < rankingPages ? View.VISIBLE : View.GONE);
+
         filteredMentors.clear();
 
         for (MentorRankingItem item : allMentors) {
@@ -343,6 +323,24 @@ public class MentorRankingActivity extends AppCompatActivity {
                                 ? R.string.ranking_no_mentors
                                 : R.string.ranking_no_match));
         empty.setVisibility(filteredMentors.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
+    public void onCreateContextMenu(
+            android.view.ContextMenu menu,
+            View view,
+            android.view.ContextMenu.ContextMenuInfo info) {
+        menu.add("Tất cả mentor đã duyệt / Đăng ký Mentee")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            startActivity(
+                                    new Intent(this, MentorDirectoryActivity.class)
+                                            .putExtra("scholarship_id", selectedScholarshipId)
+                                            .putExtra(
+                                                    "scholarship_title",
+                                                    tvScholarshipTitle.getText().toString()));
+                            return true;
+                        });
     }
 
     private void setupBottomNavigation() {

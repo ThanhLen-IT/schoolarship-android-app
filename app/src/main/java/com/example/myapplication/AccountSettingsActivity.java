@@ -21,6 +21,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_account_settings);
+        registerForContextMenu(findViewById(R.id.row_dark_light_mode));
 
         View rootView = findViewById(R.id.main);
         if (rootView != null) {
@@ -163,5 +164,20 @@ public class AccountSettingsActivity extends AppCompatActivity {
                                             message -> ApiUi.error(this, message)));
                 });
         builder.show();
+    }
+
+    @Override
+    public void onCreateContextMenu(
+            android.view.ContextMenu menu,
+            android.view.View view,
+            android.view.ContextMenu.ContextMenuInfo info) {
+        menu.add("Thông báo trên thiết bị")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            startActivity(
+                                    new android.content.Intent(
+                                            this, BackgroundNotificationsActivity.class));
+                            return true;
+                        });
     }
 }

@@ -6,7 +6,7 @@ import android.os.*;
 import java.util.*;
 
 public class NotificationsActivity extends androidx.appcompat.app.AppCompatActivity {
-    private MobileScreen ui;
+    private OriginalListScreen ui;
     private int page, pages;
     private boolean loading, refreshPending;
     private final RealtimeClient.Listener realtime =
@@ -21,21 +21,40 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        ui = new MobileScreen(this, "Thông báo");
-        ui.button(ui.footer, "Làm mới", () -> load(1));
-        ui.button(
-                ui.footer,
-                "Nhận thông báo khi chạy nền",
-                () -> startActivity(new Intent(this, BackgroundNotificationsActivity.class)));
-        ui.button(
-                ui.footer,
-                "Đánh dấu tất cả đã đọc",
-                () ->
-                        ApiUi.request(
-                                this,
-                                ApiClient.getApiService().readNotices(ApiUi.bearer(this)),
-                                r -> load(1),
-                                m -> ApiUi.error(this, m)));
+        ui =
+                new OriginalListScreen(
+                        this,
+                        R.layout.activity_notifications,
+                        R.id.recycler_notifications,
+                        R.id.btn_back_notifications);
+        findViewById(R.id.btn_mark_all_read)
+                .setOnClickListener(
+                        v ->
+                                ApiUi.request(
+                                        this,
+                                        ApiClient.getApiService().readNotices(ApiUi.bearer(this)),
+                                        r -> load(1),
+                                        m -> ApiUi.error(this, m)));
+        registerForContextMenu(findViewById(R.id.btn_mark_all_read));
+    }
+
+    @Override
+    public void onCreateContextMenu(
+            android.view.ContextMenu menu,
+            android.view.View view,
+            android.view.ContextMenu.ContextMenuInfo info) {
+        menu.add("Nhận thông báo khi chạy nền")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            startActivity(new Intent(this, BackgroundNotificationsActivity.class));
+                            return true;
+                        });
+        menu.add("Làm mới")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            load(1);
+                            return true;
+                        });
     }
 
     @Override
@@ -82,15 +101,32 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
     }
 
     private void render() {
-        ui.rows.removeAllViews();
-        for (MobileData.Notice n : items) {
-            android.widget.LinearLayout row = ui.card();
-            ui.text(row, (n.is_read ? "" : "● ") + n.title, 18);
-            ui.text(row, n.content, 14);
-            ui.text(row, n.created_at, 11);
-            ui.button(row, "Xem", () -> open(n));
-        }
-        if (page < pages) ui.button(ui.rows, "Tải thêm", () -> load(page + 1));
+        List<OriginalListScreen.Row> rows = new ArrayList<>();
+        for (MobileData.Notice n : items)
+            rows.add(
+                    new OriginalListScreen.Row(
+                            R.layout.item_notification_card,
+                            row -> {
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_notif_title,
+                                        n.title
+                                                + (n.content == null || n.content.isEmpty()
+                                                        ? ""
+                                                        : "\n" + n.content));
+                                OriginalListScreen.text(
+                                        row,
+                                        R.id.tv_notif_timestamp,
+                                        OriginalUi.date(n.created_at, "dd/MM/yyyy HH:mm"));
+                                row.findViewById(R.id.view_unread_dot)
+                                        .setVisibility(
+                                                n.is_read
+                                                        ? android.view.View.GONE
+                                                        : android.view.View.VISIBLE);
+                                row.setOnClickListener(v -> open(n));
+                            }));
+        ui.rows(rows);
+        ui.more(page < pages, "Tải thêm", () -> load(page + 1));
         ui.ready(items.isEmpty());
     }
 
@@ -118,7 +154,7 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                     else if ("support".equals(n.type))
                         startActivity(new Intent(this, SupportActivity.class));
                     else if ("mentoring".equals(n.type))
-                        startActivity(new Intent(this, MyApplicationsActivity.class));
+                        startActivity(new Intent(this, MyApplicationsActivity.class).putExtra("application_id", n.reference_id));
                 },
                 m -> ApiUi.error(this, m));
     }
