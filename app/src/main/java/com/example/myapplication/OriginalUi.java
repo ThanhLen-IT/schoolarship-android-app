@@ -45,7 +45,8 @@ final class OriginalUi {
         OriginalListScreen.text(
                 a.findViewById(R.id.main),
                 R.id.tv_experience_role,
-                u.getSkills() == null ? "" : TextJoiner.join(", ", u.getSkills()));
+                u.getExperienceRole());
+        OriginalListScreen.text(a.findViewById(R.id.main), R.id.tv_experience_org, u.getExperienceOrganization());
         RemoteImage.show(a.findViewById(R.id.iv_profile_avatar), u.getAvatarUrl());
         a.findViewById(R.id.iv_profile_verified)
                 .setVisibility(u.isVerifiedMentor() ? View.VISIBLE : View.GONE);
@@ -58,12 +59,11 @@ final class OriginalUi {
                 R.string.experience_org_default, R.string.experience_date_default,
                 R.string.stat_followers, R.string.stat_posts, R.string.stat_connections})
             replaceText(root, a.getString(resource), "Chưa có dữ liệu");
-        replaceText(root, a.getString(R.string.section_experience_title), "Kỹ năng");
         ((TextView) a.findViewById(R.id.tv_mentor_average_rating)).setText("Chưa có đánh giá");
         ((TextView) a.findViewById(R.id.tv_mentor_review_count)).setText("(0 đánh giá)");
         ((TextView) a.findViewById(R.id.tv_profile_name)).setText("Đang tải hồ sơ…");
         for (int id : new int[] {R.id.tv_profile_bio, R.id.tv_profile_student_status,
-                R.id.tv_education_school, R.id.tv_education_major, R.id.tv_experience_role})
+                R.id.tv_education_school, R.id.tv_education_major, R.id.tv_experience_role, R.id.tv_experience_org})
             ((TextView) a.findViewById(id)).setText("");
         RemoteImage.show(a.findViewById(R.id.iv_profile_avatar), null);
         a.findViewById(R.id.iv_profile_verified).setVisibility(View.GONE);

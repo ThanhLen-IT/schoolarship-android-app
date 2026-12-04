@@ -58,11 +58,6 @@ public class SignUpActivity extends AppCompatActivity {
             btnBack.setOnClickListener(v -> finish());
         }
 
-        // These original design fields have no supported backend persistence yet.
-        findViewById(R.id.et_phone).setEnabled(false);
-        ((EditText) findViewById(R.id.et_phone)).setHint("Chưa hỗ trợ lưu số điện thoại");
-        findViewById(R.id.et_birth_date).setEnabled(false);
-        ((EditText) findViewById(R.id.et_birth_date)).setHint("Chưa hỗ trợ lưu ngày sinh");
         // Birth Date Picker Dialog
         TextInputEditText etBirthDate = findViewById(R.id.et_birth_date);
         if (etBirthDate != null) {
@@ -79,7 +74,7 @@ public class SignUpActivity extends AppCompatActivity {
                                         (view, selectedYear, selectedMonth, selectedDay) -> {
                                             String formattedDate =
                                                     String.format(
-                                                            Locale.getDefault(),
+                                                            Locale.ROOT,
                                                             "%02d/%02d/%d",
                                                             selectedDay,
                                                             (selectedMonth + 1),
@@ -131,6 +126,17 @@ public class SignUpActivity extends AppCompatActivity {
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString();
 
+        String phone = etPhone.getText().toString().trim();
+        String rawDate = etBirthDate.getText().toString().trim();
+        String birthDate = null;
+        if (!phone.isEmpty() && !phone.matches("\\+?[0-9 ()-]{7,25}")) {
+            etPhone.setError("Số điện thoại không hợp lệ."); return;
+        }
+        if (!rawDate.isEmpty()) {
+            String[] parts = rawDate.split("/");
+            if (parts.length != 3) { etBirthDate.setError("Ngày sinh có dạng dd/MM/yyyy."); return; }
+            birthDate = parts[2] + "-" + parts[1] + "-" + parts[0];
+        }
         String university = "";
         String major = "";
 
@@ -138,6 +144,8 @@ public class SignUpActivity extends AppCompatActivity {
 
         RegisterRequest registerRequest =
                 new RegisterRequest(email, password, fullName, username, university, major);
+
+        registerRequest.setContact(phone.isEmpty() ? null : phone, birthDate);
 
         android.view.View submit = findViewById(R.id.btn_register);
         submit.setEnabled(false);

@@ -31,6 +31,21 @@ public class PublicProfileActivity extends androidx.appcompat.app.AppCompatActiv
                         return;
                     }
                     OriginalUi.profile(this, user);
+                    android.widget.Button follow = findViewById(R.id.btn_follow_user);
+                    boolean self = user.getId().equals(ProfileStore.prefs(this).getString("id", ""));
+                    follow.setVisibility(self ? android.view.View.GONE : android.view.View.VISIBLE);
+                    follow.setEnabled(true);
+                    follow.setText(user.isFollowing() ? "Bỏ theo dõi" : "Theo dõi");
+                    follow.setOnClickListener(v -> {
+                        follow.setEnabled(false);
+                        ApiUi.request(this, user.isFollowing()
+                            ? ApiClient.getApiService().unfollowUser(ApiUi.bearer(this), user.getId())
+                            : ApiClient.getApiService().followUser(ApiUi.bearer(this), user.getId()),
+                            response -> load(), messageText -> { follow.setEnabled(true); ApiUi.error(this, messageText); });
+                    });
+                    ((android.widget.TextView) findViewById(R.id.tv_profile_followers)).setText(user.getFollowerCount() + " người theo dõi");
+                    ((android.widget.TextView) findViewById(R.id.tv_profile_following)).setText("Đang theo dõi " + user.getFollowingCount());
+                    ((android.widget.TextView) findViewById(R.id.tv_profile_posts)).setText(user.getPostCount() + " bài viết");
                     android.widget.Button message = findViewById(R.id.btn_message_user);
                     message.setText("Nhắn tin");
                     message.setOnClickListener(v -> MobileForms.chat(this, user.getId()));

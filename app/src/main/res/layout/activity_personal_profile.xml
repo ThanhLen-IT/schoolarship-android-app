@@ -205,6 +205,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_profile_followers"
                         android:text="@string/stat_followers"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
@@ -221,6 +222,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_profile_posts"
                         android:text="@string/stat_posts"
                         android:textColor="#0265D2"
                         android:textSize="12sp"
@@ -237,6 +239,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_profile_following"
                         android:text="@string/stat_connections"
                         android:textColor="#0265D2"
                         android:textSize="12sp"

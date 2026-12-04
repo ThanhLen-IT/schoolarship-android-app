@@ -15,6 +15,17 @@ public class UserProfile {
         return !Boolean.FALSE.equals(can_apply_for_mentoring);
     }
 
+    private String phone, birth_date, experience_role, experience_organization;
+    private boolean is_following;
+    private int follower_count, following_count, post_count;
+    public int getPostCount() { return post_count; }
+    public String getPhone() { return phone; }
+    public String getBirthDate() { return birth_date; }
+    public String getExperienceRole() { return experience_role; }
+    public String getExperienceOrganization() { return experience_organization; }
+    public boolean isFollowing() { return is_following; }
+    public int getFollowerCount() { return follower_count; }
+    public int getFollowingCount() { return following_count; }
     private String id;
     private String email;
     private String full_name;

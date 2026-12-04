@@ -139,10 +139,10 @@ public class PersonalProfileActivity extends AppCompatActivity {
         fields.clear();
         SharedPreferences prefs = ProfileStore.prefs(this);
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_profile_fields, null, false);
-        String[] keys = {"full_name", "username", "bio", "university", "major", "skills"};
-        int[] ids = {R.id.et_edit_name, R.id.et_edit_headline, R.id.et_edit_bio, R.id.et_edit_school, R.id.et_edit_major, R.id.et_edit_exp_role};
-        String[] stored = {"name", "username", "bio", "university", "major", "skills"};
-        int[] limits = {100, 31, 3000, 150, 150, 2430};
+        String[] keys = {"full_name", "username", "bio", "university", "major", "experience_role", "experience_organization"};
+        int[] ids = {R.id.et_edit_name, R.id.et_edit_headline, R.id.et_edit_bio, R.id.et_edit_school, R.id.et_edit_major, R.id.et_edit_exp_role, R.id.et_edit_exp_org};
+        String[] stored = {"name", "username", "bio", "university", "major", "experience_role", "experience_organization"};
+        int[] limits = {100, 31, 3000, 150, 150, 150, 150};
         for (int i = 0; i < keys.length; i++) {
             EditText input = dialogView.findViewById(ids[i]);
             input.setText(prefs.getString(stored[i], ""));
@@ -150,13 +150,7 @@ public class PersonalProfileActivity extends AppCompatActivity {
             fields.put(keys[i], input);
         }
         fields.get("username").setHint("@username (3–30 ký tự)");
-        fields.get("skills").setHint("Kỹ năng, phân cách bằng dấu phẩy");
         OriginalUi.replaceText(dialogView, "Dòng trạng thái (Headline / Tiêu đề phụ)", "Username");
-        OriginalUi.replaceText(dialogView, "Kinh nghiệm - Chức danh", "Kỹ năng");
-        EditText unsupported = dialogView.findViewById(R.id.et_edit_exp_org);
-        android.view.ViewGroup parent = (android.view.ViewGroup) unsupported.getParent();
-        int index = parent.indexOfChild(unsupported);
-        parent.removeViewAt(index); parent.removeViewAt(index - 1);
         if (draft != null)
             for (Map.Entry<String, EditText> entry : fields.entrySet())
                 entry.getValue()
@@ -187,20 +181,10 @@ public class PersonalProfileActivity extends AppCompatActivity {
             name.setError("Vui lòng nhập họ tên.");
             return;
         }
-        List<String> skills = new ArrayList<>();
-        for (String part : fields.get("skills").getText().toString().split(",")) {
-            String skill = part.trim();
-            if (!skill.isEmpty() && !skills.contains(skill)) skills.add(skill);
-        }
-        if (skills.size() > 30 || skills.stream().anyMatch(s -> s.length() > 80)) {
-            fields.get("skills").setError("Tối đa 30 kỹ năng, mỗi kỹ năng tối đa 80 ký tự.");
-            return;
-        }
         Map<String, Object> body = new HashMap<>();
-        for (String key : Arrays.asList("full_name", "university", "major", "bio"))
+        for (String key : Arrays.asList("full_name", "university", "major", "bio", "experience_role", "experience_organization"))
             body.put(key, fields.get(key).getText().toString().trim());
         body.put("username", UsernameText.normalize(username.getText().toString()));
-        body.put("skills", skills);
         editor.getButton(-1).setEnabled(false);
         editor.getButton(-2).setEnabled(false);
         editor.setCancelable(false);
@@ -228,6 +212,9 @@ public class PersonalProfileActivity extends AppCompatActivity {
 
     private void loadSavedProfileData() {
         SharedPreferences prefs = ProfileStore.prefs(this);
+        text(R.id.tv_profile_followers, prefs.getInt("followers", 0) + " người theo dõi", "");
+        text(R.id.tv_profile_following, "Đang theo dõi " + prefs.getInt("following", 0), "");
+        text(R.id.tv_profile_posts, prefs.getInt("posts", 0) + " bài viết", "");
         text(R.id.tv_profile_name, ProfileStore.name(this), "Chưa cập nhật họ tên");
         text(
                 R.id.tv_profile_student_status,
@@ -239,7 +226,8 @@ public class PersonalProfileActivity extends AppCompatActivity {
                 prefs.getString("university", ""),
                 "Chưa cập nhật trường học");
         text(R.id.tv_education_major, prefs.getString("major", ""), "Chưa cập nhật ngành học");
-        text(R.id.tv_experience_role, prefs.getString("skills", ""), "Chưa cập nhật kỹ năng");
+        text(R.id.tv_experience_role, prefs.getString("experience_role", ""), "Chưa cập nhật kinh nghiệm");
+        text(R.id.tv_experience_org, prefs.getString("experience_organization", ""), "");
         findViewById(R.id.iv_profile_verified)
                 .setVisibility(
                         prefs.getBoolean("verified_mentor", false) ? View.VISIBLE : View.GONE);

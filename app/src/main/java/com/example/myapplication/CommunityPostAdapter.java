@@ -71,6 +71,7 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
         updateLikeIconState(holder, post.isLiked());
         updateSaveIconState(holder, post.isSaved());
 
+        holder.btnBookmark.setEnabled(true);
         holder.btnLike.setOnClickListener(
                 v -> {
                     android.app.Activity owner = activity(v.getContext());
@@ -94,7 +95,19 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
         holder.btnComment.setOnClickListener(v -> CommentsBottomSheet.show(activity(v.getContext()), post, () -> notifyDataSetChanged()));
         holder.btnShare.setOnClickListener(v -> ShareBottomSheet.show(activity(v.getContext()), post));
         holder.tvShareCount.setVisibility(View.GONE);
-        holder.btnBookmark.setVisibility(View.GONE);
+        holder.btnBookmark.setVisibility(View.VISIBLE);
+        holder.btnBookmark.setContentDescription(post.isSaved() ? "Bỏ lưu bài viết" : "Lưu bài viết");
+        holder.btnBookmark.setOnClickListener(v -> {
+            android.app.Activity owner = activity(v.getContext());
+            if (!ApiUi.requireLogin(owner)) return;
+            boolean next = !post.isSaved();
+            holder.btnBookmark.setEnabled(false);
+            ApiUi.request(owner, next
+                ? ApiClient.getApiService().bookmarkPost(ApiUi.bearer(owner), post.getId())
+                : ApiClient.getApiService().unbookmarkPost(ApiUi.bearer(owner), post.getId()), result -> {
+                    holder.btnBookmark.setEnabled(true); post.setSaved(next); notifyDataSetChanged();
+                }, message -> { holder.btnBookmark.setEnabled(true); ApiUi.error(owner, message); });
+        });
         holder.layoutConnectMentor.setVisibility(View.GONE);
         holder.btnMenu.setVisibility(View.GONE);
     }

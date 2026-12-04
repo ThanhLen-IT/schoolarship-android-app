@@ -216,21 +216,23 @@ public class P1UiTest {
         AlertDialog d = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         List<EditText> inputs = new ArrayList<>();
         inputs(d.getWindow().getDecorView(), inputs);
-        assertEquals(6, inputs.size());
+        assertEquals(7, inputs.size());
         String[] values = {
-            "Tên mới", "@new_len", "Giới thiệu thật", "UIT", "Networks", "Linux, SQL"
+            "Tên mới", "@new_len", "Giới thiệu thật", "UIT", "Networks", "System administrator", "UIT Lab"
         };
-        for (int i = 0; i < 6; i++) inputs.get(i).setText(values[i]);
+        for (int i = 0; i < 7; i++) inputs.get(i).setText(values[i]);
         d.getButton(-1).performClick();
         await(() -> !d.isShowing());
         assertTrue(profileBody.contains("full_name"));
         assertTrue(profileBody.contains("university"));
         assertTrue(profileBody.contains("major"));
         assertTrue(profileBody.contains("bio"));
-        assertTrue(profileBody.contains("skills"));
+        assertTrue(profileBody.contains("experience_role"));
+        assertTrue(profileBody.contains("experience_organization"));
         assertEquals(
                 "UIT", ((TextView) a.findViewById(R.id.tv_education_school)).getText().toString());
-        assertEquals("Linux, SQL", ProfileStore.prefs(a).getString("skills", ""));
+        assertEquals("System administrator", ProfileStore.prefs(a).getString("experience_role", ""));
+        assertEquals("UIT Lab", ProfileStore.prefs(a).getString("experience_organization", ""));
         a.findViewById(R.id.iv_profile_avatar).performClick();
         assertEquals(
                 Intent.ACTION_GET_CONTENT,

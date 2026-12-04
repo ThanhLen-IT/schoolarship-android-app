@@ -11,6 +11,7 @@ import java.util.*;
 final class CommentsBottomSheet {
     private final Activity owner;
     private final CommunityPost post;
+    private final String scholarshipId;
     private final BottomSheetDialog dialog;
     private final List<PostComment> items = new ArrayList<>();
     private final TextView title;
@@ -33,9 +34,10 @@ final class CommentsBottomSheet {
             RemoteImage.show(holder.itemView.findViewById(R.id.iv_comment_avatar), row.user_avatar);
         }
     };
-    static void show(Activity owner, CommunityPost post, Runnable changed) { new CommentsBottomSheet(owner, post, changed); }
-    private CommentsBottomSheet(Activity owner, CommunityPost post, Runnable changed) {
-        this.owner = owner; this.post = post; this.changed = changed;
+    static void show(Activity owner, CommunityPost post, Runnable changed) { new CommentsBottomSheet(owner, post, null, changed); }
+    static void showScholarship(Activity owner, String id) { new CommentsBottomSheet(owner, null, id, () -> {}); }
+    private CommentsBottomSheet(Activity owner, CommunityPost post, String scholarshipId, Runnable changed) {
+        this.owner = owner; this.post = post; this.scholarshipId = scholarshipId; this.changed = changed;
         dialog = new BottomSheetDialog(owner);
         View view = owner.getLayoutInflater().inflate(R.layout.bottom_sheet_comments, null);
         dialog.setContentView(view);
@@ -57,7 +59,7 @@ final class CommentsBottomSheet {
             String text = input.getText().toString().trim();
             if (text.isEmpty() || text.length() > 3000) { input.setError("Bình luận cần 1–3000 ký tự."); return; }
             send.setEnabled(false);
-            ApiUi.request(owner, ApiClient.getApiService().addComment(ApiUi.bearer(owner), post.getId(), MobileForms.body("content", text)),
+            ApiUi.request(owner, (scholarshipId == null ? ApiClient.getApiService().addComment(ApiUi.bearer(owner), post.getId(), MobileForms.body("content", text)) : ApiClient.getApiService().addScholarshipComment(ApiUi.bearer(owner), scholarshipId, MobileForms.body("content", text))),
                 response -> { send.setEnabled(true); if (input.getText().toString().trim().equals(text)) input.setText(""); load(1); },
                 message -> { send.setEnabled(true); ApiUi.error(owner, message); });
         });
@@ -66,16 +68,17 @@ final class CommentsBottomSheet {
     private void load(int next) {
         if (loading || !dialog.isShowing()) return;
         loading = true; send.setEnabled(false); title.setText("Đang tải bình luận…");
-        ApiUi.request(owner, ApiClient.getApiService().getComments(post.getId(), next, 50), result -> {
+        ApiUi.request(owner, (scholarshipId == null ? ApiClient.getApiService().getComments(post.getId(), next, 50) : ApiClient.getApiService().scholarshipComments(scholarshipId, next, 50)), result -> {
             loading = false; send.setEnabled(true);
             if (!dialog.isShowing()) return;
             if (next == 1) items.clear();
             if (result.getData() != null) items.addAll(result.getData());
             page = next; pages = result.getTotalPages() == null ? page : result.getTotalPages();
             adapter.notifyDataSetChanged();
-            if (result.getTotal() != null) { post.setCommentCount(result.getTotal()); changed.run(); }
+            Integer count = result.getCommentCount() == null ? result.getTotal() : result.getCommentCount();
+            if (post != null && count != null) { post.setCommentCount(count); changed.run(); }
             title.setOnClickListener(v -> load(page < pages ? page + 1 : 1));
-            title.setText("Bình luận (" + (result.getTotal() == null ? items.size() : result.getTotal()) + ")" + (page < pages ? " · Tải thêm" : ""));
+            title.setText("Bình luận (" + (count == null ? items.size() : count) + ")" + (page < pages ? " · Tải thêm" : ""));
         }, message -> { loading = false; send.setEnabled(true); title.setText(message + " · Chạm để thử lại"); title.setOnClickListener(v -> load(next)); });
     }
 }

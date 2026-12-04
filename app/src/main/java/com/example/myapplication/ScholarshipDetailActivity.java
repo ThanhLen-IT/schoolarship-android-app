@@ -59,8 +59,8 @@ public class ScholarshipDetailActivity extends AppCompatActivity {
                                                     MentorRankingActivity.EXTRA_SCHOLARSHIP_NAME,
                                                     scholarship.getTitle()));
                         });
-        ((TextView) findViewById(R.id.tv_detail_comments_heading)).setText("Thảo luận tại Cộng đồng");
-        findViewById(R.id.layout_detail_comment_heading).setOnClickListener(v -> startActivity(new Intent(this, CommunityActivity.class)));
+        ((TextView) findViewById(R.id.tv_detail_comments_heading)).setText("Bình luận học bổng");
+        findViewById(R.id.layout_detail_comment_heading).setOnClickListener(v -> { if (scholarship != null) CommentsBottomSheet.showScholarship(this, scholarshipId); });
         for (int id : new int[] {R.id.detail_mentor_card_0, R.id.detail_mentor_card_1, R.id.detail_mentor_card_2}) findViewById(id).setVisibility(android.view.View.GONE);
         Button apply = findViewById(R.id.btn_apply_now);
         apply.setText(R.string.official_scholarship_button);

@@ -153,7 +153,7 @@ public class CommunityActivity extends AppCompatActivity {
         feedCall =
                 ApiUi.request(
                         this,
-                        ApiClient.getApiService().getPosts(serverQuery, requestedPage, 10),
+                        ApiClient.getApiService().getPosts(ApiUi.bearer(this), serverQuery, requestedPage, 10),
                         result -> {
                             loading = false;
                             page = requestedPage;

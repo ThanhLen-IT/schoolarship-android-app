@@ -24,7 +24,7 @@ public class PostDetailActivity extends androidx.appcompat.app.AppCompatActivity
         ui.loading();
         ApiUi.request(
                 this,
-                ApiClient.getApiService().getPost(id),
+                ApiClient.getApiService().getPost(ApiUi.bearer(this), id),
                 r -> {
                     CommunityPost post = r.getData();
                     if (post == null) {

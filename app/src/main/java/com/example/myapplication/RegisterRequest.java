@@ -1,6 +1,8 @@
 package com.example.myapplication;
 
 public class RegisterRequest {
+    private String phone, birth_date;
+    public void setContact(String phone, String birthDate) { this.phone = phone; this.birth_date = birthDate; }
     private String email;
     private String password;
     private String full_name;

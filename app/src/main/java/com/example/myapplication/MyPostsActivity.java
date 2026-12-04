@@ -120,6 +120,7 @@ public class MyPostsActivity extends androidx.appcompat.app.AppCompatActivity {
                                                         ? ""
                                                         : "\nLý do: " + p.getModerationReason()));
                                 if (!"published".equals(p.getModerationStatus())) {
+                                    row.findViewById(R.id.btn_bookmark).setVisibility(android.view.View.GONE);
                                     row.findViewById(R.id.btn_like)
                                             .setVisibility(android.view.View.GONE);
                                     row.findViewById(R.id.btn_comment)
