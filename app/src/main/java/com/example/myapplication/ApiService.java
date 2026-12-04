@@ -95,7 +95,8 @@ public interface ApiService {
             @Query("major") String major,
             @Query("deadline_from") String deadlineFrom,
             @Query("deadline_to") String deadlineTo,
-            @Query("availability") String availability);
+            @Query("availability") String availability,
+            @Query("program_type") String programType);
 
     @GET("api/scholarships/{id}")
     Call<ApiResponse<Scholarship>> getScholarshipDetail(@Path("id") String scholarshipId);

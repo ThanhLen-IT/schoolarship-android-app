@@ -62,6 +62,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     private String selectedLevel = "All levels";
     private String selectedField = "All fields";
     private String selectedFunding = "All funding";
+    private String selectedProgram = "all";
+    private TextView btnFilterProgram;
     private Date startDate = null;
     private Date endDate = null;
     private String searchQuery = "";
@@ -132,6 +134,10 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         btnFilterLevel = screenView(R.id.btn_filter_level);
         btnFilterField = screenView(R.id.btn_filter_field);
         btnFilterFunding = screenView(R.id.btn_filter_funding);
+        btnFilterProgram = screenView(R.id.btn_filter_program);
+        btnFilterProgram.setOnClickListener(v -> selectOption("Chương trình", filterOptions == null ? null : filterOptions.program_types, "all", value -> {
+            selectedProgram = value; btnFilterProgram.setText("all".equals(value) ? "Chương trình" : optionLabel("Chương trình", value));
+        }));
         btnFilterDeadline = screenView(R.id.btn_filter_deadline);
         tvSort = screenView(R.id.tv_sort);
         btnAvailability = screenView(R.id.btn_filter_availability);
@@ -208,6 +214,8 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                             selectedLevel = "All levels";
                             selectedField = "All fields";
                             selectedFunding = "All funding";
+                            selectedProgram = "all";
+                            btnFilterProgram.setText("Chương trình");
                             startDate = null;
                             endDate = null;
                             currentSort = "Mới nhất";
@@ -323,7 +331,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                                         "All fields".equals(selectedField) ? null : selectedField,
                                         startDate == null ? null : apiDate.format(startDate),
                                         endDate == null ? null : apiDate.format(endDate),
-                                        availability),
+                                        availability, "all".equals(selectedProgram) ? null : selectedProgram),
                         result -> {
                             loading = false;
                             currentPage = page;
@@ -376,6 +384,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         state.putString("level", selectedLevel);
         state.putString("field", selectedField);
         state.putString("funding", selectedFunding);
+        state.putString("program", selectedProgram);
         state.putString("query", searchQuery);
         state.putString("sort", currentSort);
         state.putString("availability", availability);
@@ -390,6 +399,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         selectedLevel = state.getString("level", selectedLevel);
         selectedField = state.getString("field", selectedField);
         selectedFunding = state.getString("funding", selectedFunding);
+        selectedProgram = state.getString("program", "all");
         searchQuery = state.getString("query", "");
         currentSort = state.getString("sort", currentSort);
         availability = state.getString("availability", "active");
@@ -399,8 +409,9 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         search.setText(searchQuery);
         tvSelectedCountry.setText(selectedCountry);
         updateLevelLabel();
-        if (!"All fields".equals(selectedField)) btnFilterField.setText(selectedField);
-        if (!"All funding".equals(selectedFunding)) btnFilterFunding.setText(selectedFunding);
+        if (!"All fields".equals(selectedField)) btnFilterField.setText(optionLabel("Ngành học", selectedField));
+        if (!"All funding".equals(selectedFunding)) btnFilterFunding.setText(optionLabel("Mức tài trợ", selectedFunding));
+        btnFilterProgram.setText("all".equals(selectedProgram) ? "Chương trình" : optionLabel("Chương trình", selectedProgram));
         tvSort.setText(
                 "Mới nhất".equals(currentSort) ? getString(R.string.sort_label) : currentSort);
         if (startDate != null && endDate != null)
@@ -433,6 +444,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                         || !"All levels".equals(selectedLevel)
                         || !"All fields".equals(selectedField)
                         || !"All funding".equals(selectedFunding)
+                        || !"all".equals(selectedProgram)
                         || startDate != null
                         || endDate != null
                         || !"Mới nhất".equals(currentSort)
@@ -449,6 +461,10 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 ApiClient.getApiService().filters(),
                 r -> {
                     filterOptions = r.getData();
+                    tvSelectedCountry.setText(optionLabel("Quốc gia", selectedCountry));
+                    if (!"All fields".equals(selectedField)) btnFilterField.setText(optionLabel("Ngành học", selectedField));
+                    if (!"All funding".equals(selectedFunding)) btnFilterFunding.setText(optionLabel("Mức tài trợ", selectedFunding));
+                    btnFilterProgram.setText("all".equals(selectedProgram) ? "Chương trình" : optionLabel("Chương trình", selectedProgram));
                 },
                 message -> ApiUi.error(this, message));
     }
@@ -478,7 +494,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                             ? "Tất cả"
                             : title.equals("Bậc học")
                                     ? Scholarship.levelLabel(values.get(i))
-                                    : values.get(i);
+                                    : optionLabel(title, values.get(i));
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setItems(
@@ -490,6 +506,15 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 .show();
     }
 
+    private String optionLabel(String title, String value) {
+        if (!title.equals("Quốc gia") && !title.equals("Chương trình") && !title.equals("Mức tài trợ") && !title.equals("Ngành học")) return value;
+        if (filterOptions != null) {
+            java.util.List<MobileData.Option> options = title.equals("Ngành học") ? filterOptions.major_options : title.equals("Quốc gia") ? filterOptions.country_options : title.equals("Chương trình") ? filterOptions.program_options : filterOptions.type_options;
+            if (options != null) for (MobileData.Option row : options) if (value.equals(row.value)) return row.label;
+        }
+        return title.equals("Mức tài trợ") ? Scholarship.fundingLabel(value) : value;
+    }
+
     private void showCountryDialog() {
         selectOption(
                 "Quốc gia",
@@ -497,7 +522,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 "Tất cả quốc gia",
                 value -> {
                     selectedCountry = value;
-                    tvSelectedCountry.setText(value);
+                    tvSelectedCountry.setText(optionLabel("Quốc gia", value));
                 });
     }
 
@@ -521,21 +546,29 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 });
     }
 
+    private java.util.List<String> majorValues() {
+        if (filterOptions == null) return null;
+        if (filterOptions.major_options == null) return filterOptions.majors; // Older backend.
+        java.util.List<String> values = new java.util.ArrayList<>();
+        for (MobileData.Option option : filterOptions.major_options) values.add(option.value);
+        return values;
+    }
+
     private void showFieldDialog() {
         selectOption(
                 "Ngành học",
-                filterOptions == null ? null : filterOptions.majors,
+                majorValues(),
                 "All fields",
                 value -> {
                     selectedField = value;
                     btnFilterField.setText(
-                            "All fields".equals(value) ? getString(R.string.filter_field) : value);
+                            "All fields".equals(value) ? getString(R.string.filter_field) : optionLabel("Ngành học", value));
                 });
     }
 
     private void showFundingDialog() {
         selectOption(
-                "Tài trợ",
+                "Mức tài trợ",
                 filterOptions == null ? null : filterOptions.types,
                 "All funding",
                 value -> {
@@ -543,7 +576,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                     btnFilterFunding.setText(
                             "All funding".equals(value)
                                     ? getString(R.string.filter_funding)
-                                    : value);
+                                    : optionLabel("Mức tài trợ", value));
                 });
     }
 
