@@ -118,4 +118,15 @@ public class MobileCompletionUiTest {
         com.google.gson.JsonObject body=JsonParser.parseString(registration).getAsJsonObject();
         assertEquals("+84912345678",body.get("phone").getAsString());assertEquals("2005-01-02",body.get("birth_date").getAsString());
     }
+    @Test public void profileWriteResponseDoesNotErasePreviouslyLoadedSocialCounts() {
+        android.content.Context context=RuntimeEnvironment.getApplication();
+        com.google.gson.Gson gson=new com.google.gson.Gson();
+        ProfileStore.save(context,gson.fromJson("{\"id\":42,\"follower_count\":5,\"following_count\":3,\"post_count\":2}",UserProfile.class));
+        ProfileStore.save(context,gson.fromJson("{\"id\":42,\"full_name\":\"Updated\",\"experience_role\":\"Intern\"}",UserProfile.class));
+        assertEquals(5,ProfileStore.prefs(context).getInt("followers",-1));
+        assertEquals(3,ProfileStore.prefs(context).getInt("following",-1));
+        assertEquals(2,ProfileStore.prefs(context).getInt("posts",-1));
+        assertEquals("Intern",ProfileStore.prefs(context).getString("experience_role",""));
+    }
+
 }

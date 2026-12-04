@@ -19,9 +19,9 @@ final class ProfileStore {
     static void save(Context context, UserProfile profile) {
         prefs(context)
                 .edit()
-                .putInt("followers", profile.getFollowerCount())
-                .putInt("following", profile.getFollowingCount())
-                .putInt("posts", profile.getPostCount())
+                .putInt("followers", profile.hasSocialCounts() ? profile.getFollowerCount() : prefs(context).getInt("followers", 0))
+                .putInt("following", profile.hasSocialCounts() ? profile.getFollowingCount() : prefs(context).getInt("following", 0))
+                .putInt("posts", profile.hasSocialCounts() ? profile.getPostCount() : prefs(context).getInt("posts", 0))
                 .putString("id", text(profile.getId()))
                 .putString("phone", text(profile.getPhone()))
                 .putString("birth_date", text(profile.getBirthDate()))
