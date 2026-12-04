@@ -1,5 +1,7 @@
 # Khôi phục giao diện Kim Loan, giữ API hiện tại
 
+> Tài liệu của phương án khôi phục trước đó. Bản hiện tại lấy nhánh thiết kế mới nhất; xem [DESIGN_SYSTEM_API_INTEGRATION.md](DESIGN_SYSTEM_API_INTEGRATION.md).
+
 Mốc thiết kế: PR #12 của `loannguyen13`, commit hợp nhất
 `99551a8d429836c16e61863afa1a04a3b0822fb5`, bao gồm thiết kế trong PR #11.
 Nhánh sửa được tạo từ `develop` sau PR #18; không revert các commit nghiệp vụ.

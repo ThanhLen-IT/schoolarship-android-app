@@ -365,6 +365,7 @@ public class P1UiTest {
         TextView message = service.findViewById(android.R.id.message);
         assertTrue(message.getText().toString().contains("150000"));
         service.getButton(-1).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
         AlertDialog links = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         links.getListView().performItemClick(null, 0, 0);
         assertEquals("https://calendly.test/mentor", Shadows.shadowOf(a).getNextStartedActivity().getDataString());
