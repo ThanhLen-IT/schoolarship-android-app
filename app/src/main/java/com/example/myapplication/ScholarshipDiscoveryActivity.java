@@ -409,7 +409,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
         search.setText(searchQuery);
         tvSelectedCountry.setText(selectedCountry);
         updateLevelLabel();
-        if (!"All fields".equals(selectedField)) btnFilterField.setText(selectedField);
+        if (!"All fields".equals(selectedField)) btnFilterField.setText(optionLabel("Ngành học", selectedField));
         if (!"All funding".equals(selectedFunding)) btnFilterFunding.setText(optionLabel("Mức tài trợ", selectedFunding));
         btnFilterProgram.setText("all".equals(selectedProgram) ? "Chương trình" : optionLabel("Chương trình", selectedProgram));
         tvSort.setText(
@@ -462,6 +462,7 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 r -> {
                     filterOptions = r.getData();
                     tvSelectedCountry.setText(optionLabel("Quốc gia", selectedCountry));
+                    if (!"All fields".equals(selectedField)) btnFilterField.setText(optionLabel("Ngành học", selectedField));
                     if (!"All funding".equals(selectedFunding)) btnFilterFunding.setText(optionLabel("Mức tài trợ", selectedFunding));
                     btnFilterProgram.setText("all".equals(selectedProgram) ? "Chương trình" : optionLabel("Chương trình", selectedProgram));
                 },
@@ -506,9 +507,9 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
     }
 
     private String optionLabel(String title, String value) {
-        if (!title.equals("Quốc gia") && !title.equals("Chương trình") && !title.equals("Mức tài trợ")) return value;
+        if (!title.equals("Quốc gia") && !title.equals("Chương trình") && !title.equals("Mức tài trợ") && !title.equals("Ngành học")) return value;
         if (filterOptions != null) {
-            java.util.List<MobileData.Option> options = title.equals("Quốc gia") ? filterOptions.country_options : title.equals("Chương trình") ? filterOptions.program_options : filterOptions.type_options;
+            java.util.List<MobileData.Option> options = title.equals("Ngành học") ? filterOptions.major_options : title.equals("Quốc gia") ? filterOptions.country_options : title.equals("Chương trình") ? filterOptions.program_options : filterOptions.type_options;
             if (options != null) for (MobileData.Option row : options) if (value.equals(row.value)) return row.label;
         }
         return title.equals("Mức tài trợ") ? Scholarship.fundingLabel(value) : value;
@@ -545,15 +546,23 @@ public class ScholarshipDiscoveryActivity extends AppCompatActivity {
                 });
     }
 
+    private java.util.List<String> majorValues() {
+        if (filterOptions == null) return null;
+        if (filterOptions.major_options == null) return filterOptions.majors; // Older backend.
+        java.util.List<String> values = new java.util.ArrayList<>();
+        for (MobileData.Option option : filterOptions.major_options) values.add(option.value);
+        return values;
+    }
+
     private void showFieldDialog() {
         selectOption(
                 "Ngành học",
-                filterOptions == null ? null : filterOptions.majors,
+                majorValues(),
                 "All fields",
                 value -> {
                     selectedField = value;
                     btnFilterField.setText(
-                            "All fields".equals(value) ? getString(R.string.filter_field) : value);
+                            "All fields".equals(value) ? getString(R.string.filter_field) : optionLabel("Ngành học", value));
                 });
     }
 

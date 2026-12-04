@@ -20,7 +20,7 @@ public class Scholarship implements Serializable {
             requirements,
             benefits;
     private String country_label, funding_label, program_label, program_type;
-    private List<String> majors;
+    private List<String> majors, major_labels;
     private Boolean is_expired;
 
     static String todayInVietnam() {
@@ -107,7 +107,8 @@ public class Scholarship implements Serializable {
     }
 
     public String getFieldOfStudy() {
-        return majors == null ? "" : TextJoiner.join(", ", majors);
+        List<String> labels = major_labels != null ? major_labels : majors;
+        return labels == null ? "" : TextJoiner.join(", ", labels);
     }
 
     public String getFundingType() {
