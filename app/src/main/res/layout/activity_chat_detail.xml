@@ -68,7 +68,8 @@
             </LinearLayout>
         </LinearLayout>
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
             android:id="@+id/iv_chat_avatar"
             android:layout_width="38dp"
             android:layout_height="38dp"

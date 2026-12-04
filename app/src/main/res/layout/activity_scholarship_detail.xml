@@ -229,7 +229,8 @@
                         android:orientation="vertical"
                         android:padding="12dp" android:id="@+id/detail_mentor_card_0">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:scaleType="centerCrop"
@@ -279,7 +280,8 @@
                         android:orientation="vertical"
                         android:padding="12dp" android:id="@+id/detail_mentor_card_1">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:scaleType="centerCrop"
@@ -328,7 +330,8 @@
                         android:orientation="vertical"
                         android:padding="12dp" android:id="@+id/detail_mentor_card_2">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:scaleType="centerCrop"

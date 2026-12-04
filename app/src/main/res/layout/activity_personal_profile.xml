@@ -94,7 +94,8 @@
                     android:src="@drawable/map"
                     android:contentDescription="@string/world_map_desc" />
 
-                <ImageView
+                <com.google.android.material.imageview.ShapeableImageView
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
                     android:id="@+id/iv_profile_avatar"
                     android:layout_width="84dp"
                     android:layout_height="84dp"
