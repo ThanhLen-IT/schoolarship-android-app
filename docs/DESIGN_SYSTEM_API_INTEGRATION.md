@@ -41,3 +41,7 @@ GitHub Actions chạy `testDebugUnitTest assembleDebug lintDebug`, gồm kiểm 
 Bản này dùng cả form `dialog_edit_profile_fields`, nút Chỉnh sửa ở header hồ sơ, `bottom_sheet_comments`, `bottom_sheet_share`, các thẻ mentor trên chi tiết học bổng và bộ icon mới của nhánh thiết kế. Form sửa hồ sơ gọi PUT API; comment sheet phân trang/gửi bình luận thật, giữ nháp khi lỗi; share sheet sao chép hoặc mở chia sẻ hệ thống, không giả báo đã đăng Facebook. Tiêu đề bài viết lấy từ dòng đầu nội dung để phù hợp form soạn bài không có ô tiêu đề riêng.
 
 Backend chưa có follow/connections, kinh nghiệm, ngày sinh/số điện thoại hoặc bình luận riêng cho học bổng. Các trường chưa có API không tự lưu cục bộ rồi báo đã lưu lên server; ngày sinh/số điện thoại được vô hiệu hóa và ghi rõ chưa hỗ trợ lưu. Bình luận trên chi tiết học bổng chuyển người dùng đến Cộng đồng; không hiển thị bình luận học bổng mẫu. Đây là giới hạn của API hiện có, không phải các màn hình mới bị bỏ quên.
+
+## Viết bài và ảnh trực tiếp từ điện thoại
+
+Ô nội dung hỗ trợ gõ ngay và mở bàn phím, không chuyển sang TextComposer. Public là nhãn cố định, bỏ chọn chế độ theo yêu cầu. Chọn ảnh JPEG/PNG/WebP từ bộ chọn máy; preview tại chỗ, nhấn giữ để đổi/bỏ; ảnh tối đa 5 MB được gửi multipart cùng nội dung. Lỗi gửi giữ nguyên nháp/ảnh, khóa nút trong lúc gửi để tránh bấm lặp. Chưa có ảnh vẫn dùng JSON cũ. Ảnh pending cần token, chỉ gửi token cho URL ảnh cùng origin backend và không cache. Nhánh này cần backend có POST multipart và GET ảnh theo trạng thái kiểm duyệt; không cần nhập URL ảnh.

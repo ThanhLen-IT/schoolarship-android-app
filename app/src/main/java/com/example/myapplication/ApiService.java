@@ -136,6 +136,14 @@ public interface ApiService {
     Call<ApiResponse<CommunityPost>> createPost(
             @Header("Authorization") String token, @Body java.util.Map<String, Object> body);
 
+    @retrofit2.http.Multipart
+    @POST("api/posts")
+    Call<ApiResponse<CommunityPost>> createPostWithImage(
+            @Header("Authorization") String token,
+            @retrofit2.http.Part("title") okhttp3.RequestBody title,
+            @retrofit2.http.Part("content") okhttp3.RequestBody content,
+            @retrofit2.http.Part okhttp3.MultipartBody.Part image);
+
     @POST("api/posts/{id}/like")
     Call<ApiResponse<Object>> likePost(
             @Header("Authorization") String token, @Path("id") String id);
