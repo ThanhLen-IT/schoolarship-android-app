@@ -67,6 +67,7 @@ public class HomeMentorsUiTest {
         api.setAccessible(true);
         original = (Retrofit) api.get(null);
         api.set(null, new Retrofit.Builder().baseUrl(server.url("/"))
+                .callbackExecutor(command -> new android.os.Handler(Looper.getMainLooper()).post(command))
                 .addConverterFactory(GsonConverterFactory.create()).build());
     }
 
