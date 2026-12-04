@@ -42,14 +42,16 @@ public class HomeSliderAdapter extends RecyclerView.Adapter<HomeSliderAdapter.Vi
         holder.btnCta.setText(banner.getCtaText());
         holder.ivIllustration.setImageResource(banner.getImageResId());
 
-        holder.btnCta.setOnClickListener(v -> {
+        View.OnClickListener action = v -> {
             if (listener != null) {
                 int pos = holder.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) {
                     listener.onCtaClick(banner, pos);
                 }
             }
-        });
+        };
+        holder.btnCta.setOnClickListener(action);
+        holder.itemView.setOnClickListener(action);
     }
 
     @Override

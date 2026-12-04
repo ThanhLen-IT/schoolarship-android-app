@@ -23,12 +23,16 @@ import java.util.Arrays;
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
+    private retrofit2.Call<ApiResponse<List<UserProfile>>> mentorRequest;
+    private boolean resumeMentors;
     private String lastCalendarDay = Scholarship.todayInVietnam();
 
     @Override
     protected void onResume() {
         super.onResume();
         String day = Scholarship.todayInVietnam();
+        if (resumeMentors) loadMentors();
+        resumeMentors = true;
         if (!day.equals(lastCalendarDay)) {
             lastCalendarDay = day;
             loadScholarships();
@@ -82,10 +86,11 @@ public class HomeActivity extends AppCompatActivity {
 
         findViewById(R.id.card_scholarship_1).setVisibility(View.GONE);
         findViewById(R.id.card_scholarship_2).setVisibility(View.GONE);
-        // Mentor suggestions need a scholarship context; use the real ranking picker.
+        // Home discovers approved mentors; scholarship-specific Top 8 stays in Ranking.
         findViewById(R.id.card_mentor_1).setVisibility(View.GONE);
         findViewById(R.id.card_mentor_2).setVisibility(View.GONE);
         loadScholarships();
+        loadMentors();
 
         // View All Scholarships -> open ScholarshipDiscoveryActivity
         TextView tvViewAllScholarships = findViewById(R.id.tv_view_all_scholarships);
@@ -94,15 +99,6 @@ public class HomeActivity extends AppCompatActivity {
                     v -> {
                         Intent intent =
                                 new Intent(HomeActivity.this, ScholarshipDiscoveryActivity.class);
-                        startActivity(intent);
-                    });
-        }
-
-        TextView tvViewAllMentors = findViewById(R.id.tv_view_all_mentors);
-        if (tvViewAllMentors != null) {
-            tvViewAllMentors.setOnClickListener(
-                    v -> {
-                        Intent intent = new Intent(HomeActivity.this, MentorRankingActivity.class);
                         startActivity(intent);
                     });
         }
@@ -201,6 +197,61 @@ public class HomeActivity extends AppCompatActivity {
                 });
     }
 
+    private void loadMentors() {
+        if (mentorRequest != null) mentorRequest.cancel();
+        findViewById(R.id.card_mentor_1).setVisibility(View.GONE);
+        findViewById(R.id.card_mentor_2).setVisibility(View.GONE);
+        TextView state = findViewById(R.id.tv_home_mentor_state);
+        TextView all = findViewById(R.id.tv_view_all_mentors);
+        state.setVisibility(View.VISIBLE);
+        state.setText(R.string.home_mentors_loading);
+        all.setText(R.string.view_all);
+        all.setOnClickListener(v -> startActivity(new Intent(this, MentorDirectoryActivity.class)));
+        mentorRequest = ApiUi.request(this, ApiClient.getApiService().mentors(null, null, 1, 2),
+                response -> {
+                    List<UserProfile> items = response.getData();
+                    if (items == null || items.isEmpty()) {
+                        state.setText(R.string.home_mentors_empty);
+                        return;
+                    }
+                    state.setVisibility(View.GONE);
+                    bindMentorCard(R.id.card_mentor_1, items.get(0), R.id.home_mentor_name_a,
+                            R.id.home_mentor_subtitle_a, R.id.home_mentor_bio_a, R.id.home_mentor_avatar_a);
+                    if (items.size() > 1) bindMentorCard(R.id.card_mentor_2, items.get(1),
+                            R.id.home_mentor_name_b, R.id.home_mentor_subtitle_b,
+                            R.id.home_mentor_bio_b, R.id.home_mentor_avatar_b);
+                }, message -> {
+                    state.setText(message);
+                    all.setText(R.string.home_mentors_retry);
+                    all.setOnClickListener(v -> loadMentors());
+                });
+    }
+
+    private void bindMentorCard(int cardId, UserProfile mentor, int nameId,
+                               int subtitleId, int bioId, int avatarId) {
+        View card = findViewById(cardId);
+        if (mentor == null || mentor.getId() == null) return;
+        ((TextView) findViewById(nameId)).setText(UsernameText.name(mentor.getFullName(), mentor.getUsername()));
+        String subtitle = mentor.getUniversity();
+        if (subtitle == null || subtitle.trim().isEmpty()) subtitle = mentor.getMajor();
+        ((TextView) findViewById(subtitleId)).setText(subtitle == null ? "" : subtitle);
+        String bio = mentor.getBio();
+        ((TextView) findViewById(bioId)).setText(bio == null || bio.trim().isEmpty()
+                ? getString(R.string.home_mentor_verified) : bio);
+        ImageView image = findViewById(avatarId);
+        image.setContentDescription(mentor.getFullName());
+        RemoteImage.show(image, mentor.getAvatarUrl());
+        card.setVisibility(View.VISIBLE);
+        card.setOnClickListener(v -> startActivity(new Intent(this, MentorDetailActivity.class)
+                .putExtra("mentor_id", mentor.getId())));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (mentorRequest != null) mentorRequest.cancel();
+        super.onDestroy();
+    }
+
     private void setupBannerCarousel() {
         ViewPager2 viewPagerBanners = findViewById(R.id.view_pager_banners);
         LinearLayout layoutDots = findViewById(R.id.layout_pagination_dots);
@@ -231,7 +282,8 @@ public class HomeActivity extends AppCompatActivity {
                         (item, position) -> {
                             Intent intent =
                                     new Intent(
-                                            HomeActivity.this, ScholarshipDiscoveryActivity.class);
+                                            HomeActivity.this, position == 2 ? MentorDirectoryActivity.class
+                                                    : ScholarshipDiscoveryActivity.class);
                             startActivity(intent);
                         });
         viewPagerBanners.setAdapter(adapter);

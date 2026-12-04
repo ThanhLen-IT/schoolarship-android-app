@@ -11,7 +11,7 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
         super.onCreate(state);
         String mentor = getIntent().getStringExtra("mentor_id"),
                 scholarship = getIntent().getStringExtra("scholarship_id");
-        if (mentor == null || scholarship == null || mentor.isEmpty() || scholarship.isEmpty()) {
+        if (mentor == null || mentor.isEmpty() || (scholarship != null && scholarship.isEmpty())) {
             finish();
             return;
         }
@@ -46,19 +46,23 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
                     count.setOnClickListener(reviews);
                     findViewById(R.id.btn_follow_user).setEnabled(true);
                     findViewById(R.id.btn_follow_user).setOnClickListener(v -> showService(user));
-                    apply.setEnabled(user.canApplyForMentoring());
-                    if (!user.canApplyForMentoring()) apply.setText("Học bổng đã hết hạn");
+                    // An unscoped profile from Home resolves the service context returned by the API.
+                    String serviceScholarship = scholarship == null ? user.getScholarshipId() : scholarship;
+                    boolean hasService = serviceScholarship != null && !serviceScholarship.isEmpty();
+                    apply.setEnabled(hasService && user.canApplyForMentoring());
+                    if (!hasService) apply.setText("Chưa có học bổng để đăng ký");
+                    else if (!user.canApplyForMentoring()) apply.setText("Học bổng đã hết hạn");
                     apply.setOnClickListener(
                             v ->
                                     startActivity(
                                             new Intent(this, MenteeRegistrationActivity.class)
                                                     .putExtra("mentor_id", mentor)
-                                                    .putExtra("scholarship_id", scholarship)
+                                                    .putExtra("scholarship_id", serviceScholarship)
                                                     .putExtra(
                                                             "scholarship_title",
-                                                            getIntent()
-                                                                    .getStringExtra(
-                                                                            "scholarship_title"))));
+                                                            user.getScholarshipName() == null
+                                                                    ? getIntent().getStringExtra("scholarship_title")
+                                                                    : user.getScholarshipName())));
                 },
                 m -> ApiUi.error(this, m));
     }
@@ -70,7 +74,7 @@ public class MentorDetailActivity extends androidx.appcompat.app.AppCompatActivi
                 .append(review.comment == null ? "" : review.comment).append("\n")
                 .append(OriginalUi.date(review.created_at, "dd/MM/yyyy")).append("\n\n");
         }
-        if (text.length() == 0) text.append("Chưa có đánh giá cho học bổng này.");
+        if (text.length() == 0) text.append("Chưa có đánh giá.");
         else if (data.mentor.getTotalReviews() > data.reviews.size())
             text.append("Đang hiển thị ").append(data.reviews.size()).append(" đánh giá mới nhất.");
         new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Đánh giá Mentor")

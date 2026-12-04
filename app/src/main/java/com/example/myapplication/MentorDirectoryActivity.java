@@ -44,12 +44,17 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
         OriginalUi.replaceText(
                 findViewById(R.id.main),
                 getString(R.string.mentor_ranking_title),
-                "Mentor đã duyệt cho học bổng");
+                "Tìm Mentor đã duyệt");
         scholarshipButton = findViewById(R.id.tv_scholarship_ranking_title);
-        scholarshipButton.setText(title.isEmpty() ? "Chọn học bổng" : title);
+        scholarshipButton.setText(title.isEmpty() ? "Tất cả học bổng" : title);
         scholarshipButton.setOnClickListener(v -> chooseScholarship());
         findViewById(R.id.et_filter_scholarship).setOnClickListener(v -> chooseScholarship());
-        findViewById(R.id.btn_reset_scholarship).setOnClickListener(v -> chooseScholarship());
+        findViewById(R.id.btn_reset_scholarship).setOnClickListener(v -> {
+            scholarship = "";
+            title = "";
+            scholarshipButton.setText("Tất cả học bổng");
+            load(1);
+        });
         search = findViewById(R.id.et_filter_mentor);
         search.setHint("Tên hoặc @username mentor");
         if (state != null) search.setText(state.getString("search", ""));
@@ -65,9 +70,7 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
                             load(1);
                         });
         registerForContextMenu(scholarshipButton);
-        if (scholarship.isEmpty())
-            ui.failed("Chọn học bổng để tìm mentor đã được duyệt.", () -> chooseScholarship());
-        else load(1);
+        load(1);
     }
 
     private void chooseScholarship() {
@@ -76,6 +79,7 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
             return;
         }
         List<String> labels = new ArrayList<>();
+        labels.add("Tất cả học bổng");
         for (Scholarship s : scholarships) labels.add(s.getTitle());
         if (pickerPage < pickerPages) labels.add("Tải thêm học bổng…");
         new androidx.appcompat.app.AlertDialog.Builder(this)
@@ -83,11 +87,18 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
                 .setItems(
                         labels.toArray(new String[0]),
                         (dialog, index) -> {
-                            if (index == scholarships.size()) {
+                            if (index == 0) {
+                                scholarship = "";
+                                title = "";
+                                scholarshipButton.setText("Tất cả học bổng");
+                                load(1);
+                                return;
+                            }
+                            if (index - 1 == scholarships.size()) {
                                 loadScholarships(pickerPage + 1);
                                 return;
                             }
-                            Scholarship s = scholarships.get(index);
+                            Scholarship s = scholarships.get(index - 1);
                             scholarship = s.getId();
                             title = s.getTitle();
                             scholarshipButton.setText(title);
@@ -122,10 +133,6 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
     }
 
     private void load(int n) {
-        if (scholarship.isEmpty()) {
-            chooseScholarship();
-            return;
-        }
         if (n > 1 && loading) return;
         if (active != null) active.cancel();
         final int request = ++generation;
@@ -139,7 +146,7 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
         active =
                 ApiUi.request(
                         this,
-                        ApiClient.getApiService().mentors(scholarship, activeSearch, n, 20),
+                        ApiClient.getApiService().mentors(scholarship.isEmpty() ? null : scholarship, activeSearch, n, 20),
                         r -> {
                             if (request != generation) return;
                             loading = false;
@@ -176,17 +183,15 @@ public class MentorDirectoryActivity extends androidx.appcompat.app.AppCompatAct
                                             R.id.tv_completion_rate,
                                             R.id.tv_response_rate
                                         }) OriginalListScreen.text(row, id, "—");
-                                row.setOnClickListener(
-                                        v ->
-                                                startActivity(
-                                                        new Intent(this, MentorDetailActivity.class)
-                                                                .putExtra("mentor_id", m.getId())
-                                                                .putExtra(
-                                                                        "scholarship_id",
-                                                                        scholarship)
-                                                                .putExtra(
-                                                                        "scholarship_title",
-                                                                        title)));
+                                OriginalListScreen.text(row, R.id.tv_avg_rating,
+                                        m.getAverageRating() == null ? "—" : m.getAverageRating() + "/5");
+                                row.setOnClickListener(v -> {
+                                    Intent intent = new Intent(this, MentorDetailActivity.class)
+                                            .putExtra("mentor_id", m.getId());
+                                    if (!scholarship.isEmpty()) intent.putExtra("scholarship_id", scholarship)
+                                            .putExtra("scholarship_title", title);
+                                    startActivity(intent);
+                                });
                             }));
         ui.rows(rows);
         ui.more(page < pages, "Tải thêm mentor", () -> load(page + 1));
