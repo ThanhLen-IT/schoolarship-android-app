@@ -42,20 +42,22 @@ public class HomeMentorsUiTest {
     private volatile int mode;
     private volatile String mentorPath = "";
     private final List<ActivityController<?>> controllers = new ArrayList<>();
-    private static final String MENTOR = "{\"id\":9,\"full_name\":\"Mentor Alice\",\"username\":\"alice\",\"university\":\"UIT\",\"bio\":\"Góp ý CV và bài luận\",\"role\":\"mentor\",\"is_mentor\":true,\"scholarship_id\":55,\"scholarship_name\":\"Research Scholarship\",\"can_apply_for_mentoring\":true}";
+    private static final String MENTOR = "{\"id\":9,\"full_name\":\"Mentor Alice\",\"username\":\"alice\",\"university\":\"UIT\",\"bio\":\"Góp ý CV và bài luận\",\"role\":\"mentor\",\"is_mentor\":true,\"scholarship_id\":55,\"scholarship_name\":\"Research Scholarship\",\"avg_rating\":\"4.8\",\"total_reviews\":26,\"can_apply_for_mentoring\":true}";
 
     @Before public void setup() throws Exception {
         server = new MockWebServer();
         server.setDispatcher(new Dispatcher() {
             @Override public MockResponse dispatch(RecordedRequest request) {
                 String path = request.getPath();
+                if (path.startsWith("/api/scholarships/featured"))
+                    return json("{\"success\":true,\"data\":[{\"id\":55,\"title\":\"Admin choice\",\"deadline\":\"2099-01-01\"}]}");
                 if (path.startsWith("/api/mentors/9"))
                     return json("{\"success\":true,\"data\":{\"mentor\":" + MENTOR + ",\"reviews\":[]}}");
                 if (path.startsWith("/api/mentors?")) {
                     mentorPath = path;
                     if (mode == 2) return json("{\"success\":false,\"message\":\"Không tải được mentor\"}").setResponseCode(503);
-                    String rows = mode == 1 ? "" : mode == 3 ? MENTOR : MENTOR + ",{\"id\":11,\"full_name\":\"Mentor Bob\",\"username\":\"bob\",\"university\":\"HCMUS\",\"role\":\"mentor\",\"is_mentor\":true}";
-                    return json("{\"success\":true,\"totalPages\":1,\"data\":[" + rows + "]}");
+                    String rows = mode == 1 ? "" : mode == 3 ? MENTOR : MENTOR + ",{\"id\":11,\"full_name\":\"Mentor Bob\",\"username\":\"bob\",\"university\":\"HCMUS\",\"scholarship_id\":55,\"avg_rating\":\"4.5\",\"total_reviews\":10,\"role\":\"mentor\",\"is_mentor\":true}";
+                    return json("{\"success\":true,\"totalPages\":1,\"featured_criteria\":{\"minimum_reviews\":5,\"active_scholarship_required\":true},\"data\":[" + rows + "]}");
                 }
                 if (path.startsWith("/api/scholarships?"))
                     return json("{\"success\":true,\"totalPages\":1,\"data\":[{\"id\":55,\"title\":\"Research Scholarship\",\"country\":\"Japan\",\"study_levels\":[\"master\"]}]}");
@@ -102,66 +104,66 @@ public class HomeMentorsUiTest {
         return home;
     }
 
-    @Test public void liveMentorsFillExistingCardsAndOpenProfileAndDirectory() throws Exception {
-        HomeActivity home = home();
-        await(() -> home.findViewById(R.id.card_mentor_2).getVisibility() == View.VISIBLE);
-        assertTrue(((TextView) home.findViewById(R.id.home_mentor_name_a)).getText().toString().contains("Mentor Alice"));
-        assertEquals("UIT", ((TextView) home.findViewById(R.id.home_mentor_subtitle_a)).getText().toString());
-        assertTrue(home.findViewById(R.id.home_mentor_avatar_a) instanceof ShapeableImageView);
-        assertTrue(mentorPath.contains("limit=2"));
-        assertFalse(mentorPath.contains("scholarship_id="));
-        home.findViewById(R.id.card_mentor_1).performClick();
-        Intent detail = Shadows.shadowOf(home).getNextStartedActivity();
-        assertEquals(MentorDetailActivity.class.getName(), detail.getComponent().getClassName());
-        assertEquals("9", detail.getStringExtra("mentor_id"));
-        home.findViewById(R.id.tv_view_all_mentors).performClick();
-        assertEquals(MentorDirectoryActivity.class.getName(), Shadows.shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+    private RecyclerView list(HomeActivity home, int id) { return home.findViewById(id); }
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static View card(RecyclerView list, int position) {
+        RecyclerView.Adapter adapter = list.getAdapter();
+        RecyclerView.ViewHolder holder = adapter.createViewHolder(list, adapter.getItemViewType(position));
+        adapter.bindViewHolder(holder, position);
+        return holder.itemView;
     }
 
-    @Test public void emptyAndSingleMentorResultsNeverShowSampleCards() throws Exception {
-        mode = 1;
+    @Test public void liveMentorsFillCardsAndLastCardOpensDirectory() throws Exception {
         HomeActivity home = home();
-        TextView state = home.findViewById(R.id.tv_home_mentor_state);
-        await(() -> state.getText().toString().equals(home.getString(R.string.home_mentors_empty)));
-        assertEquals(View.GONE, home.findViewById(R.id.card_mentor_1).getVisibility());
-        assertEquals(View.GONE, home.findViewById(R.id.card_mentor_2).getVisibility());
-        mode = 3;
-        controllers.get(0).pause().resume();
-        await(() -> home.findViewById(R.id.card_mentor_1).getVisibility() == View.VISIBLE);
-        assertEquals(View.GONE, home.findViewById(R.id.card_mentor_2).getVisibility());
+        RecyclerView list = list(home,R.id.recycler_home_mentors);
+        await(() -> list.getAdapter().getItemCount()==3);
+        View first=card(list,0);
+        assertTrue(((TextView)first.findViewById(R.id.home_mentor_name)).getText().toString().contains("Mentor Alice"));
+        assertTrue(first.findViewById(R.id.home_mentor_avatar) instanceof ShapeableImageView);
+        assertTrue(mentorPath.contains("featured=true")&&mentorPath.contains("limit=5"));
+        first.performClick();
+        Intent detail=Shadows.shadowOf(home).getNextStartedActivity();
+        assertEquals(MentorDetailActivity.class.getName(),detail.getComponent().getClassName());
+        assertEquals("9",detail.getStringExtra("mentor_id"));
+        list.scrollToPosition(2);Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(Shadows.shadowOf(home).getNextStartedActivity());
+        card(list,2).performClick();
+        assertEquals(MentorDirectoryActivity.class.getName(),Shadows.shadowOf(home).getNextStartedActivity().getComponent().getClassName());
     }
-
-    @Test public void mentorFailureCanRetryWithoutBreakingScholarshipCards() throws Exception {
-        mode = 2;
-        HomeActivity home = home();
-        TextView all = home.findViewById(R.id.tv_view_all_mentors);
-        await(() -> all.getText().toString().equals(home.getString(R.string.home_mentors_retry)));
-        await(() -> home.findViewById(R.id.card_scholarship_1).getVisibility() == View.VISIBLE);
-        assertEquals(View.GONE, home.findViewById(R.id.card_mentor_1).getVisibility());
-        mode = 0;
-        all.performClick();
-        await(() -> home.findViewById(R.id.card_mentor_2).getVisibility() == View.VISIBLE);
-        assertEquals(View.GONE, home.findViewById(R.id.tv_home_mentor_state).getVisibility());
+    @Test public void emptyAndSingleResultsKeepOnlyRealCardsPlusSeeAll() throws Exception {
+        mode=1;HomeActivity home=home();RecyclerView list=list(home,R.id.recycler_home_mentors);
+        await(()->((TextView)home.findViewById(R.id.tv_home_mentor_state)).getText().toString().equals(home.getString(R.string.home_mentors_empty)));
+        assertEquals(1,list.getAdapter().getItemCount());
+        mode=3;controllers.get(0).pause().resume();
+        await(()->list.getAdapter().getItemCount()==2);
     }
-
-    @Test public void allThreeBannerActionsOpenTheirMatchingFeature() throws Exception {
-        HomeActivity home = home();
-        ViewPager2 pager = home.findViewById(R.id.view_pager_banners);
-        RecyclerView list = (RecyclerView) pager.getChildAt(0);
-        for (int i = 0; i < 3; i++) {
-            final int position = i;
-            pager.setCurrentItem(i, false);
-            View root = home.findViewById(R.id.main);
-            root.requestLayout();
-            root.measure(View.MeasureSpec.makeMeasureSpec(393, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(852, View.MeasureSpec.EXACTLY));
-            root.layout(0, 0, 393, 852);
-            await(() -> list.findViewHolderForAdapterPosition(position) != null);
-            list.findViewHolderForAdapterPosition(i).itemView.findViewById(R.id.btn_slider_cta).performClick();
-            Class<?> expected = i == 2 ? MentorDirectoryActivity.class : ScholarshipDiscoveryActivity.class;
-            assertEquals(expected.getName(), Shadows.shadowOf(home).getNextStartedActivity().getComponent().getClassName());
-        }
-        list.findViewHolderForAdapterPosition(2).itemView.performClick();
-        assertEquals(MentorDirectoryActivity.class.getName(), Shadows.shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+    @Test public void failureCanRetryWithoutBreakingScholarships() throws Exception {
+        mode=2;HomeActivity home=home();TextView retry=home.findViewById(R.id.tv_view_all_mentors);
+        await(()->retry.getVisibility()==View.VISIBLE);
+        await(()->list(home,R.id.recycler_home_scholarships).getAdapter().getItemCount()==2);
+        mode=0;retry.performClick();
+        await(()->list(home,R.id.recycler_home_mentors).getAdapter().getItemCount()==3);
+    }
+    @SuppressWarnings({"rawtypes","unchecked"})
+    @Test public void bannerContainsOnlyAdminSelectedRecordsAndOpensDetail() throws Exception {
+        HomeActivity home=home();ViewPager2 pager=home.findViewById(R.id.view_pager_banners);
+        await(()->pager.getAdapter()!=null&&pager.getAdapter().getItemCount()==1);
+        RecyclerView list=(RecyclerView)pager.getChildAt(0);RecyclerView.Adapter adapter=pager.getAdapter();
+        RecyclerView.ViewHolder holder=adapter.createViewHolder(list,0);adapter.bindViewHolder(holder,0);
+        holder.itemView.findViewById(R.id.btn_slider_cta).performClick();
+        Intent detail=Shadows.shadowOf(home).getNextStartedActivity();
+        assertEquals(ScholarshipDetailActivity.class.getName(),detail.getComponent().getClassName());
+        assertEquals("55",detail.getStringExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_ID));
+    }
+    @Test public void sectionsCapAtFiveAndOnlySixthCardNavigates() {
+        HomeActivity home=home();RecyclerView list=list(home,R.id.recycler_home_scholarships);
+        List<Integer> values=java.util.Arrays.asList(1,2,3,4,5,6,7);
+        HomeSectionAdapter<Integer> adapter=new HomeSectionAdapter<>(values,R.layout.item_home_scholarship,R.string.home_see_all_scholarships,(v,n)->{},()->home.startActivity(new Intent(home,ScholarshipDiscoveryActivity.class)));
+        list.setAdapter(adapter);assertEquals(6,adapter.getItemCount());
+        list.scrollToPosition(5);Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(Shadows.shadowOf(home).getNextStartedActivity());
+        card(list,5).performClick();
+        assertEquals(ScholarshipDiscoveryActivity.class.getName(),Shadows.shadowOf(home).getNextStartedActivity().getComponent().getClassName());
     }
 
     @Test public void globalMentorProfileResolvesBackendServiceBeforeRegistration() throws Exception {

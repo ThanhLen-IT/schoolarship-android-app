@@ -47,4 +47,14 @@
     <string name="home_mentors_empty">Chưa có mentor được duyệt.</string>
     <string name="home_mentors_retry">Thử lại</string>
     <string name="home_mentor_verified">Mentor đã được duyệt</string>
+    <string name="home_mentor_criteria">Đã duyệt · ít nhất 5 đánh giá · hỗ trợ học bổng còn hạn</string>
+    <string name="home_mentor_rating">%1$s/5 · %2$d đánh giá</string>
+    <string name="home_see_all_scholarships">Xem tất cả học bổng</string>
+    <string name="home_see_all_mentors">Xem tất cả mentor</string>
+    <string name="home_see_all_arrow">→</string>
+    <string name="home_view_scholarship">Xem chi tiết</string>
+    <string name="home_scholarships_loading">Đang tải học bổng…</string>
+    <string name="home_scholarships_empty">Chưa có học bổng để hiển thị.</string>
+    <string name="home_banners_loading">Đang tải mục nổi bật…</string>
+    <string name="home_banners_retry">Chưa tải được mục nổi bật. Chạm để thử lại.</string>
 </resources>

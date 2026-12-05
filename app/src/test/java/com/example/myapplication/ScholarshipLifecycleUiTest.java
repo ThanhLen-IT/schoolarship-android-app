@@ -162,14 +162,9 @@ public class ScholarshipLifecycleUiTest {
     @Test
     public void emptyHomeStillOpensSearchToFindPastScholarships() throws Exception {
         HomeActivity a = open(HomeActivity.class, new Intent());
-        await(
-                () ->
-                        "Tìm học bổng"
-                                .equals(
-                                        ((TextView) a.findViewById(R.id.tv_view_all_scholarships))
-                                                .getText()
-                                                .toString()));
-        a.findViewById(R.id.tv_view_all_scholarships).performClick();
+        await(() -> ((TextView)a.findViewById(R.id.tv_home_scholarship_state)).getText().toString().equals(a.getString(R.string.home_scholarships_empty)));
+        androidx.recyclerview.widget.RecyclerView list=a.findViewById(R.id.recycler_home_scholarships);
+        HomeMentorsUiTest.card(list,list.getAdapter().getItemCount()-1).performClick();
         Intent next = Shadows.shadowOf(a).getNextStartedActivity();
         assertEquals(
                 ScholarshipDiscoveryActivity.class.getName(), next.getComponent().getClassName());

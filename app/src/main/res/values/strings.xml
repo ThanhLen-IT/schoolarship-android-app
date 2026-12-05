@@ -80,8 +80,8 @@
     <string name="banner_headline">Kết nối hôm nay, kiến tạo tương lai</string>
     <string name="banner_subtitle">Cùng bạn khám phá học bổng và tìm Mentor phù hợp nhất.</string>
     <string name="banner_cta">Khám phá cơ hội</string>
-    <string name="scholarship_section_title">Khám phá học bổng</string>
-    <string name="mentor_section_title">Tìm Mentor phù hợp</string>
+    <string name="scholarship_section_title">Học bổng sắp đến hạn</string>
+    <string name="mentor_section_title">Mentor nổi bật</string>
     <string name="view_all">Xem tất cả</string>
     <string name="nav_home">Home</string>
     <string name="nav_mentor_ranking">Ranking</string>

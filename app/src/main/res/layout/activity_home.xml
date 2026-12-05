@@ -106,6 +106,7 @@
 
     <!-- Scrollable Content -->
     <ScrollView
+        android:id="@+id/home_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/layout_bottom_nav"
@@ -202,6 +203,14 @@
             </LinearLayout>
 
             <!-- 4. Promotional Banner Carousel -->
+            <TextView
+                android:id="@+id/tv_home_banner_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/color_text_hint"
+                android:textSize="12sp" />
+
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/view_pager_banners"
                 android:layout_width="match_parent"
@@ -249,152 +258,23 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Scholarship Cards Row (Two Columns) -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/tv_home_scholarship_state"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:weightSum="2">
+                android:textColor="@color/color_text_hint"
+                android:textSize="12sp" />
 
-                <!-- Card A -->
-                <LinearLayout
-                    android:id="@+id/card_scholarship_1"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_input_field"
-                    android:orientation="vertical"
-                    android:padding="8dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="76dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/nen1"
-                        android:id="@+id/home_scholarship_image_a"
-                        android:contentDescription="@string/sample_scholarship_title_a" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_welcome_button_secondary"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp"
-                        android:id="@+id/home_scholarship_type_a"
-                        android:text="@string/sample_scholarship_type_a"
-                        android:textColor="@color/color_primary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:id="@+id/home_scholarship_deadline_a"
-                        android:text="@string/sample_scholarship_deadline_a"
-                        android:textColor="@color/color_text_hint"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:id="@+id/home_scholarship_title_a"
-                        android:text="@string/sample_scholarship_title_a"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:minLines="2"
-                        android:maxLines="2"
-                        android:ellipsize="end" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:id="@+id/home_scholarship_meta_a"
-                        android:text="@string/sample_scholarship_meta_a"
-                        android:textColor="@color/color_text_hint"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- Card B -->
-                <LinearLayout
-                    android:id="@+id/card_scholarship_2"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_input_field"
-                    android:orientation="vertical"
-                    android:padding="8dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="76dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/nen2"
-                        android:id="@+id/home_scholarship_image_b"
-                        android:contentDescription="@string/sample_scholarship_title_b" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_welcome_button_secondary"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp"
-                        android:id="@+id/home_scholarship_type_b"
-                        android:text="@string/sample_scholarship_type_b"
-                        android:textColor="@color/color_primary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:id="@+id/home_scholarship_deadline_b"
-                        android:text="@string/sample_scholarship_deadline_b"
-                        android:textColor="@color/color_text_hint"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:id="@+id/home_scholarship_title_b"
-                        android:text="@string/sample_scholarship_title_b"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:minLines="2"
-                        android:maxLines="2"
-                        android:ellipsize="end" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:id="@+id/home_scholarship_meta_b"
-                        android:text="@string/sample_scholarship_meta_b"
-                        android:textColor="@color/color_text_hint"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-            </LinearLayout>
+            <!-- Scholarship Cards Row (Two Columns) -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_home_scholarships"
+                android:layout_width="match_parent"
+                android:layout_height="232dp"
+                android:layout_marginTop="10dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:scrollbars="horizontal" />
 
             <!-- 6. Mentor Section Header -->
             <LinearLayout
@@ -429,6 +309,15 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tv_home_mentor_criteria"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/home_mentor_criteria"
+                android:textColor="@color/color_text_hint"
+                android:textSize="11sp" />
+
+            <TextView
                 android:id="@+id/tv_home_mentor_state"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -438,153 +327,14 @@
                 android:textSize="12sp" />
 
             <!-- Mentor Cards Row (Two Columns) -->
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_home_mentors"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="160dp"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:weightSum="2">
-
-                <!-- Mentor Card A -->
-                <LinearLayout
-                    android:id="@+id/card_mentor_1"
-                    android:visibility="gone"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_input_field"
-                    android:orientation="vertical"
-                    android:padding="10dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <com.google.android.material.imageview.ShapeableImageView
-                            android:id="@+id/home_mentor_avatar_a"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/avata_nam"
-                            android:contentDescription="@string/sample_mentor_name_a" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:id="@+id/home_mentor_name_a"
-                                android:text="@string/sample_mentor_name_a"
-                                android:textColor="@color/color_text_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:singleLine="true" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:id="@+id/home_mentor_subtitle_a"
-                                android:text="@string/sample_mentor_spec_a"
-                                android:textColor="@color/color_text_hint"
-                                android:textSize="10sp"
-                                android:singleLine="true" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:maxLines="3"
-                        android:ellipsize="end"
-                        android:id="@+id/home_mentor_bio_a"
-                                android:text="@string/sample_mentor_desc_a"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <!-- Mentor Card B -->
-                <LinearLayout
-                    android:id="@+id/card_mentor_2"
-                    android:visibility="gone"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_input_field"
-                    android:orientation="vertical"
-                    android:padding="10dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <com.google.android.material.imageview.ShapeableImageView
-                            android:id="@+id/home_mentor_avatar_b"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/avata_nu"
-                            android:contentDescription="@string/sample_mentor_name_b" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:id="@+id/home_mentor_name_b"
-                                android:text="@string/sample_mentor_name_b"
-                                android:textColor="@color/color_text_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:singleLine="true" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:id="@+id/home_mentor_subtitle_b"
-                                android:text="@string/sample_mentor_spec_b"
-                                android:textColor="@color/color_text_hint"
-                                android:textSize="10sp"
-                                android:singleLine="true" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:maxLines="3"
-                        android:ellipsize="end"
-                        android:id="@+id/home_mentor_bio_b"
-                                android:text="@string/sample_mentor_desc_b"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-            </LinearLayout>
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:scrollbars="horizontal" />
 
         </LinearLayout>
     </ScrollView>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/home_mentor_card" android:layout_width="200dp" android:layout_height="match_parent" android:background="@drawable/bg_input_field" android:orientation="vertical" android:padding="10dp" android:clickable="true" android:focusable="true" android:layout_marginEnd="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <com.google.android.material.imageview.ShapeableImageView android:id="@+id/home_mentor_avatar" app:shapeAppearanceOverlay="@style/ShapeAppearance.Profile.Avatar" android:layout_width="36dp" android:layout_height="36dp" android:scaleType="centerCrop" android:src="@drawable/avata_nam" android:contentDescription="@string/sample_mentor_name_a" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/home_mentor_name" android:textColor="@color/color_text_primary" android:textSize="12sp" android:textStyle="bold" android:singleLine="true" tools:text="@string/sample_mentor_name_a" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/home_mentor_subtitle" android:textColor="@color/color_text_hint" android:textSize="10sp" android:singleLine="true" tools:text="@string/sample_mentor_spec_a" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/home_mentor_rating" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/color_primary" android:textSize="11sp" tools:text="4.8/5 · 26 đánh giá" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:maxLines="3" android:ellipsize="end" android:id="@+id/home_mentor_bio" android:textColor="@color/color_text_primary" android:textSize="11sp" tools:text="@string/sample_mentor_desc_a" />
+</LinearLayout>
