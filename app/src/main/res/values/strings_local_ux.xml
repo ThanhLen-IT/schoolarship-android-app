@@ -62,4 +62,6 @@
     <string name="deadline_reminders_on">Bật nhắc trước hạn 7 ngày và 1 ngày</string>
     <string name="deadline_reminders_off">Tắt nhắc hạn</string>
     <string name="deadline_reminders_saved">Đã lưu lựa chọn nhắc hạn học bổng.</string>
+    <string name="sign_in_identifier_label">Email / Username</string>
+    <string name="sign_in_identifier_hint">Enter your email or @username</string>
 </resources>
