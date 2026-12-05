@@ -23,6 +23,8 @@ public final class MobileData {
         public boolean is_read;
     }
 
+    public static class NotificationPreferences { public boolean deadline_reminders; }
+
     public static class Notice {
         public String id, title, content, type, reference_id, created_at;
         public boolean is_read;

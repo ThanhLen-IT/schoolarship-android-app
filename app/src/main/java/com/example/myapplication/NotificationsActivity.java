@@ -35,6 +35,7 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                                         ApiClient.getApiService().readNotices(ApiUi.bearer(this)),
                                         r -> load(1),
                                         m -> ApiUi.error(this, m)));
+        findViewById(R.id.btn_deadline_reminders).setOnClickListener(v -> reminderPreferences());
         registerForContextMenu(findViewById(R.id.btn_mark_all_read));
     }
 
@@ -130,6 +131,29 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
         ui.ready(items.isEmpty());
     }
 
+    private void reminderPreferences() {
+        android.view.View button = findViewById(R.id.btn_deadline_reminders);
+        button.setEnabled(false);
+        ApiUi.request(this, ApiClient.getApiService().notificationPreferences(ApiUi.bearer(this)), r -> {
+            button.setEnabled(true);
+            if (r.getData() == null) return;
+            final int[] selection = {r.getData().deadline_reminders ? 0 : 1};
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.deadline_reminders_title)
+                    .setSingleChoiceItems(new String[]{getString(R.string.deadline_reminders_on), getString(R.string.deadline_reminders_off)}, selection[0],
+                            (dialog, which) -> selection[0] = which)
+                    .setNegativeButton("Hủy", null)
+                    .setPositiveButton("Lưu", (dialog, which) -> {
+                        button.setEnabled(false);
+                        ApiUi.request(this, ApiClient.getApiService().notificationPreferences(ApiUi.bearer(this),
+                                java.util.Collections.singletonMap("deadline_reminders", selection[0] == 0)), saved -> {
+                            button.setEnabled(true);
+                            android.widget.Toast.makeText(this, R.string.deadline_reminders_saved, android.widget.Toast.LENGTH_SHORT).show();
+                        }, error -> { button.setEnabled(true); ApiUi.error(this, error); });
+                    }).show();
+        }, error -> { button.setEnabled(true); ApiUi.error(this, error); });
+    }
+
     private void open(MobileData.Notice n) {
         ApiUi.request(
                 this,
@@ -137,7 +161,10 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                 r -> {
                     n.is_read = true;
                     render();
-                    if ("chat".equals(n.type))
+                    if ("scholarship_deadline".equals(n.type))
+                        startActivity(new Intent(this, ScholarshipDetailActivity.class)
+                                .putExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_ID, n.reference_id));
+                    else if ("chat".equals(n.type))
                         startActivity(
                                 new Intent(this, ChatDetailActivity.class)
                                         .putExtra("conversation_id", n.reference_id));

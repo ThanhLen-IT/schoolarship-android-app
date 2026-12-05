@@ -151,6 +151,19 @@
                     android:layout_weight="1" />
 
                 <Button
+                    android:id="@+id/btn_deadline_reminders"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minWidth="0dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_welcome_button_secondary"
+                    app:backgroundTint="@null"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:text="@string/deadline_reminders_button"
+                    android:textColor="@color/color_primary"
+                    android:textSize="11sp" />
+                <Button
                     android:id="@+id/btn_mark_all_read"
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
