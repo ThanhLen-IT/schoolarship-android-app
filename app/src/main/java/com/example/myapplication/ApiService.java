@@ -27,6 +27,9 @@ public interface ApiService {
     Call<ApiResponse<Object>> changePassword(
             @Header("Authorization") String token, @Body java.util.Map<String, String> body);
 
+    @GET("api/mentors/{id}/highlights")
+    Call<ApiResponse<List<MobileData.MentorHighlight>>> mentorHighlights(@Path("id") String id);
+
     @GET("api/notifications?unread=true")
     Call<ApiResponse<List<MobileData.Notice>>> unreadNotifications(
             @Header("Authorization") String token,

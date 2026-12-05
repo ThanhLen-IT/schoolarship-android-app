@@ -7,7 +7,7 @@ import java.util.*;
 
 public class NotificationsActivity extends androidx.appcompat.app.AppCompatActivity {
     private OriginalListScreen ui;
-    private int page, pages;
+    private int page, pages, totalNotices, unreadNotices;
     private boolean loading, refreshPending;
     private final RealtimeClient.Listener realtime =
             (event, data) -> {
@@ -86,6 +86,8 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                 r -> {
                     loading = false;
                     page = n;
+                    totalNotices = r.getTotal() == null ? 0 : r.getTotal();
+                    unreadNotices = r.getUnreadCount() == null ? 0 : r.getUnreadCount();
                     pages = r.getTotalPages() == null ? n : r.getTotalPages();
                     if (n == 1) items.clear();
                     if (r.getData() != null) items.addAll(r.getData());
@@ -102,6 +104,8 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
     }
 
     private void render() {
+        ((android.widget.TextView)findViewById(R.id.tv_notifications_summary)).setText(
+                totalNotices + " thông báo · " + unreadNotices + " chưa đọc");
         List<OriginalListScreen.Row> rows = new ArrayList<>();
         for (MobileData.Notice n : items)
             rows.add(
@@ -119,6 +123,13 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                                         row,
                                         R.id.tv_notif_timestamp,
                                         OriginalUi.date(n.created_at, "dd/MM/yyyy HH:mm"));
+                                row.setBackgroundResource(n.is_read ? R.drawable.bg_input_field : R.drawable.bg_notification_unread);
+                                ((android.widget.TextView)row.findViewById(R.id.tv_notif_title)).setTypeface(null,
+                                        n.is_read ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+                                android.widget.TextView readState = row.findViewById(R.id.tv_notif_read_state);
+                                readState.setText(n.is_read ? "Đã đọc" : "Chưa đọc");
+                                readState.setTextColor(androidx.core.content.ContextCompat.getColor(this,
+                                        n.is_read ? R.color.color_text_hint : R.color.color_primary));
                                 row.findViewById(R.id.view_unread_dot)
                                         .setVisibility(
                                                 n.is_read
@@ -159,6 +170,7 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                 this,
                 ApiClient.getApiService().readNotice(ApiUi.bearer(this), n.id),
                 r -> {
+                    if (!n.is_read) unreadNotices = Math.max(0, unreadNotices - 1);
                     n.is_read = true;
                     render();
                     if ("scholarship_deadline".equals(n.type))

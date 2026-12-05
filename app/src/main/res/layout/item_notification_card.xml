@@ -51,6 +51,8 @@
             android:text="5 phút trước"
             android:textColor="@color/color_text_hint"
             android:textSize="11sp" />
+        <TextView android:id="@+id/tv_notif_read_state" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="11sp" />
     </LinearLayout>
 
     <!-- Green Unread Indicator Dot -->

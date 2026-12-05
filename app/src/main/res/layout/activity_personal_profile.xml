@@ -195,6 +195,9 @@
                     android:textColor="#334155"
                     android:textSize="12sp" />
 
+                <LinearLayout android:id="@+id/layout_profile_scholarship_tags" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" />
+
                 <!-- Social Statistics -->
                 <LinearLayout
                     android:layout_width="match_parent"

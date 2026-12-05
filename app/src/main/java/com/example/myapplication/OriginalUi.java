@@ -47,6 +47,7 @@ final class OriginalUi {
                 R.id.tv_experience_role,
                 u.getExperienceRole());
         OriginalListScreen.text(a.findViewById(R.id.main), R.id.tv_experience_org, u.getExperienceOrganization());
+        ProfileScholarshipTags.load((androidx.appcompat.app.AppCompatActivity)a, u.getId(), u.isVerifiedMentor());
         RemoteImage.show(a.findViewById(R.id.iv_profile_avatar), u.getAvatarUrl());
         a.findViewById(R.id.iv_profile_verified)
                 .setVisibility(u.isVerifiedMentor() ? View.VISIBLE : View.GONE);

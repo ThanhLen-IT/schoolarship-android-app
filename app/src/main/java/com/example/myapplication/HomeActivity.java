@@ -55,6 +55,7 @@ public class HomeActivity extends AppCompatActivity {
         renderScholarships(new ArrayList<>());
         renderMentors(new ArrayList<>());
         setupBottomNavigation();
+        new NotificationBadge(this, R.id.btn_notifications);
         loadHome();
     }
 
