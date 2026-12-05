@@ -142,7 +142,10 @@ public class ScholarshipDiscoveryTest {
         Field header=ScholarshipDiscoveryActivity.class.getDeclaredField("headerView");header.setAccessible(true);
         View view=(View)header.get(activity);
         TextView program=view.findViewById(R.id.btn_filter_program),funding=view.findViewById(R.id.btn_filter_funding);
-        program.performClick();
+        assertEquals("Loại chương trình", program.getText().toString());
+        assertSame(view.findViewById(R.id.layout_program_type_filter), program.getParent());
+        // The entire original top-row control, including its chevron, opens the filter.
+        view.findViewById(R.id.layout_program_type_filter).performClick();
         androidx.appcompat.app.AlertDialog dialog=(androidx.appcompat.app.AlertDialog)org.robolectric.shadows.ShadowDialog.getLatestDialog();
         assertEquals("Trao đổi ngắn hạn",dialog.getListView().getAdapter().getItem(1));
         dialog.getListView().performItemClick(null,1,1);
@@ -157,7 +160,7 @@ public class ScholarshipDiscoveryTest {
         assertEquals("Trao đổi ngắn hạn",program.getText().toString());
         view.findViewById(R.id.btn_clear_filters).performClick();
         await(() -> !lastPath.contains("program_type=")&&!lastPath.contains("type=full"));
-        assertEquals("Chương trình",program.getText().toString());
+        assertEquals("Loại chương trình",program.getText().toString());
     }
 
     @Test public void majorLabelsSendCanonicalCodePreserveUnknownAndClear() throws Exception {

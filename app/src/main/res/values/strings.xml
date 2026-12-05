@@ -110,7 +110,7 @@
     <string name="filter_level">Bậc học</string>
     <string name="filter_field">Ngành học</string>
     <string name="filter_funding">Mức tài trợ</string>
-    <string name="filter_program">Chương trình</string>
+    <string name="filter_program">Loại chương trình</string>
     <string name="filter_deadline">Hạn nộp</string>
     <string name="scholarships_matching_title">Scholarships phù hợp với bạn</string>
     <string name="sort_label">Sắp xếp</string>
