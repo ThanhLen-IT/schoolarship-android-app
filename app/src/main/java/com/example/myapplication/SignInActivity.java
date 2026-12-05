@@ -61,18 +61,6 @@ public class SignInActivity extends AppCompatActivity {
                     });
         }
 
-        // The backend only supports password authentication; keep the design but do not fake OAuth.
-        for (int id : new int[] {R.id.btn_google_sign_in, R.id.btn_facebook_sign_in}) {
-            android.view.View button = findViewById(id);
-            if (button != null) {
-                button.setEnabled(false);
-                button.setContentDescription("Chưa hỗ trợ đăng nhập mạng xã hội");
-            }
-        }
-        EditText identifier = findViewById(R.id.et_email);
-        identifier.setHint("Email hoặc @username");
-        identifier.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-
         TextView tvSignUp = findViewById(R.id.tv_sign_up);
         if (tvSignUp != null) {
             tvSignUp.setOnClickListener(
