@@ -27,7 +27,7 @@ final class HomeFeaturedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         Scholarship item = items.get(position);
         ((TextView) holder.itemView.findViewById(R.id.tv_slider_headline)).setText(item.getTitle());
         ((TextView) holder.itemView.findViewById(R.id.tv_slider_subtitle)).setText(
-                item.getCountry() + " · " + item.getFundingType() + "\n" + item.getDeadlineLabel());
+                item.getDeadlineLabel());
         ((TextView) holder.itemView.findViewById(R.id.btn_slider_cta)).setText(R.string.home_view_scholarship);
         ImageView image = holder.itemView.findViewById(R.id.iv_slider_illustration);
         image.setContentDescription(item.getTitle());
