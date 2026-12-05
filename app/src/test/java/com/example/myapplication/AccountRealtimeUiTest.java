@@ -35,6 +35,7 @@ public class AccountRealtimeUiTest {
     private final List<ActivityController<?>> controllers = new ArrayList<>();
     private final List<RecordedRequest> requests = Collections.synchronizedList(new ArrayList<>());
     private volatile boolean wrongPassword;
+    private volatile boolean deadlineReminders;
 
     @Before
     public void setup() throws Exception {
@@ -46,6 +47,11 @@ public class AccountRealtimeUiTest {
                     @Override
                     public MockResponse dispatch(RecordedRequest r) {
                         requests.add(r);
+                        if (r.getPath().equals("/api/notifications/preferences")) {
+                            if ("PUT".equals(r.getMethod())) deadlineReminders = r.getBody().readUtf8().contains("true");
+                            return new MockResponse().setHeader("Content-Type", "application/json")
+                                    .setBody("{\"success\":true,\"data\":{\"deadline_reminders\":" + deadlineReminders + "}}");
+                        }
                         if (r.getPath().equals("/api/auth/change-password"))
                             return new MockResponse()
                                     .setHeader("Content-Type", "application/json")
@@ -99,6 +105,31 @@ public class AccountRealtimeUiTest {
             Thread.sleep(10);
         }
         assertTrue("Fixture response did not reach UI", done.getAsBoolean());
+    }
+
+    @Test
+    public void deadlineReminderChoiceIsSavedOnServerAndScholarshipNoticeOpensDetail() throws Exception {
+        NotificationsActivity a = open(NotificationsActivity.class);
+        a.findViewById(R.id.btn_deadline_reminders).performClick();
+        await(() -> org.robolectric.shadows.ShadowDialog.getLatestDialog() != null
+                && org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
+        androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertEquals(1, dialog.getListView().getCheckedItemPosition());
+        dialog.getListView().performItemClick(null, 0, 0);
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        await(() -> deadlineReminders && a.findViewById(R.id.btn_deadline_reminders).isEnabled());
+        a.findViewById(R.id.btn_deadline_reminders).performClick();
+        await(() -> org.robolectric.shadows.ShadowDialog.getLatestDialog() != dialog
+                && org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
+        androidx.appcompat.app.AlertDialog second = (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertEquals(0, second.getListView().getCheckedItemPosition());
+        second.dismiss();
+        MobileData.Notice notice = new MobileData.Notice();notice.id="42";notice.type="scholarship_deadline";notice.reference_id="55";
+        Method open = NotificationsActivity.class.getDeclaredMethod("open", MobileData.Notice.class);open.setAccessible(true);open.invoke(a, notice);
+        await(() -> notice.is_read);
+        Intent detail = Shadows.shadowOf(a).getNextStartedActivity();
+        assertEquals(ScholarshipDetailActivity.class.getName(), detail.getComponent().getClassName());
+        assertEquals("55", detail.getStringExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_ID));
     }
 
     @Test

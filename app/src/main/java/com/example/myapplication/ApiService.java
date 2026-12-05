@@ -262,6 +262,13 @@ public interface ApiService {
             @Path("id") String id,
             @Body java.util.Map<String, String> body);
 
+    @GET("api/notifications/preferences")
+    Call<ApiResponse<MobileData.NotificationPreferences>> notificationPreferences(@Header("Authorization") String token);
+
+    @retrofit2.http.PUT("api/notifications/preferences")
+    Call<ApiResponse<MobileData.NotificationPreferences>> notificationPreferences(
+            @Header("Authorization") String token, @Body java.util.Map<String, Boolean> body);
+
     @GET("api/notifications")
     Call<ApiResponse<List<MobileData.Notice>>> notifications(
             @Header("Authorization") String token,
