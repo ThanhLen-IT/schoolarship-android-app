@@ -33,7 +33,10 @@ public class NotificationsActivity extends androidx.appcompat.app.AppCompatActiv
                                 ApiUi.request(
                                         this,
                                         ApiClient.getApiService().readNotices(ApiUi.bearer(this)),
-                                        r -> load(1),
+                                        r -> {
+                                            if (loading) refreshPending = true;
+                                            else load(1);
+                                        },
                                         m -> ApiUi.error(this, m)));
         findViewById(R.id.btn_deadline_reminders).setOnClickListener(v -> reminderPreferences());
         registerForContextMenu(findViewById(R.id.btn_mark_all_read));

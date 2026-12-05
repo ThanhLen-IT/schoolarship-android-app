@@ -20,6 +20,7 @@ final class NotificationBadge implements DefaultLifecycleObserver {
     NotificationBadge(AppCompatActivity activity, int bellId) {
         this.activity=activity; this.bell=activity.findViewById(bellId);
         badge=activity.findViewById(R.id.tv_notification_badge);
+        ((View)bell.getParent()).setOnClickListener(v -> bell.performClick());
         activity.getLifecycle().addObserver(this);
     }
     @Override public void onStart(LifecycleOwner owner) { RealtimeClient.get().add(listener); }
