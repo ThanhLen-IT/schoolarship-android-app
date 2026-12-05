@@ -25,6 +25,12 @@ public final class MobileData {
 
     public static class NotificationPreferences { public boolean deadline_reminders; }
 
+    public static class MentorHighlight {
+        public String scholarship_id, title, ranking_status;
+        public Integer rank;
+        public Double ranking_score;
+    }
+
     public static class Notice {
         public String id, title, content, type, reference_id, created_at;
         public boolean is_read;

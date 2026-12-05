@@ -1,6 +1,8 @@
 package com.example.myapplication;
 
 public class ApiResponse<T> {
+    private Integer unread_count;
+    public Integer getUnreadCount() { return unread_count; }
     private MobileData.FeaturedMentorCriteria featured_criteria;
     public MobileData.FeaturedMentorCriteria getFeaturedCriteria() { return featured_criteria; }
     @com.google.gson.annotations.SerializedName("is_liked")

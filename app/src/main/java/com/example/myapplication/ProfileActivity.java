@@ -15,8 +15,6 @@ public class ProfileActivity extends AppCompatActivity {
 
     private boolean isVerifiedMentor = false;
 
-    private View layoutMentorBadge;
-    private View cardMentorRanking;
     private TextView tvMenuRoleLabel;
     private TextView tvProfileName;
 
@@ -45,8 +43,6 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         // Initialize Views
-        layoutMentorBadge = findViewById(R.id.layout_mentor_badge);
-        cardMentorRanking = findViewById(R.id.card_mentor_ranking);
         tvMenuRoleLabel = findViewById(R.id.tv_menu_role_label);
         tvProfileName = findViewById(R.id.tv_profile_name);
 
@@ -68,10 +64,7 @@ public class ProfileActivity extends AppCompatActivity {
         updateProfileModeUI();
 
         findViewById(R.id.btn_toggle_user_mode).setVisibility(View.GONE);
-        ((TextView) findViewById(R.id.tv_mentor_ranking_value)).setText("Chọn học bổng để xem Top 8");
-        ((android.widget.ProgressBar) findViewById(R.id.progress_mentor_xp)).setProgress(0);
-        ((TextView) findViewById(R.id.tv_mentor_xp_value)).setText("Chưa có dữ liệu XP");
-        OriginalUi.replaceText(findViewById(R.id.main), getString(R.string.mentor_xp_next_goal), "");
+        new NotificationBadge(this, R.id.btn_profile_notifications);
 
         // Menu click listeners
         View menuRoleAction = findViewById(R.id.menu_role_action);
@@ -133,8 +126,6 @@ public class ProfileActivity extends AppCompatActivity {
                     });
         }
 
-        cardMentorRanking.setOnClickListener(
-                v -> startActivity(new Intent(this, MentorRankingActivity.class)));
         // Setup Bottom Navigation
         setupBottomNavigation();
     }
@@ -154,6 +145,9 @@ public class ProfileActivity extends AppCompatActivity {
                             findViewById(R.id.iv_profile_avatar), result.getData().getAvatarUrl());
                     isVerifiedMentor = result.getData().isVerifiedMentor();
                     updateProfileModeUI();
+                    tvProfileName.setText(result.getData().getFullName());
+                    ((TextView)findViewById(R.id.tv_profile_username)).setText(UsernameText.display(result.getData().getUsername()));
+                    ProfileScholarshipTags.load(this, result.getData().getId(), isVerifiedMentor);
                 },
                 message -> ApiUi.error(this, message));
         tvProfileName.setText(ProfileStore.name(this));
@@ -172,13 +166,9 @@ public class ProfileActivity extends AppCompatActivity {
         View dividerManageMentee = findViewById(R.id.divider_manage_mentee);
 
         if (isVerifiedMentor) {
-            if (layoutMentorBadge != null) layoutMentorBadge.setVisibility(View.VISIBLE);
-            if (cardMentorRanking != null) cardMentorRanking.setVisibility(View.VISIBLE);
             if (menuManageMentee != null) menuManageMentee.setVisibility(View.VISIBLE);
             if (dividerManageMentee != null) dividerManageMentee.setVisibility(View.VISIBLE);
         } else {
-            if (layoutMentorBadge != null) layoutMentorBadge.setVisibility(View.GONE);
-            if (cardMentorRanking != null) cardMentorRanking.setVisibility(View.GONE);
             if (menuManageMentee != null) menuManageMentee.setVisibility(View.GONE);
             if (dividerManageMentee != null) dividerManageMentee.setVisibility(View.GONE);
             if (tvMenuRoleLabel != null) tvMenuRoleLabel.setText(R.string.menu_register_mentor);

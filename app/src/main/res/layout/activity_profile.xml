@@ -153,38 +153,13 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
-                    <!-- Mentor Verified Badge -->
-                    <LinearLayout
-                        android:id="@+id/layout_mentor_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:background="@drawable/bg_welcome_button_secondary"
-                        android:gravity="center_vertical"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="3dp"
-                        android:paddingBottom="3dp"
-                        android:visibility="gone">
-
-                        <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:src="@drawable/ic_successmark"
-                            android:contentDescription="@string/mentor_verified_badge" />
-
-                        <TextView
-                            android:id="@+id/tv_mentor_badge_text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:text="@string/mentor_badge_text"
-                            android:textColor="@color/color_primary"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                    <TextView android:id="@+id/tv_profile_username" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/color_text_hint" />
+                    <LinearLayout android:id="@+id/layout_profile_scholarship_tags" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" />
                 </LinearLayout>
 
+                <FrameLayout android:layout_width="48dp" android:layout_height="44dp">
                 <ImageButton
                     android:id="@+id/btn_profile_notifications"
                     android:layout_width="40dp"
@@ -193,6 +168,14 @@
                     android:padding="8dp"
                     android:src="@drawable/ic_bell"
                     android:contentDescription="@string/notifications_desc" />
+                    <TextView android:id="@+id/tv_notification_badge"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_gravity="top|end" android:minWidth="18dp" android:minHeight="18dp"
+                        android:gravity="center" android:paddingStart="3dp" android:paddingEnd="3dp"
+                        android:background="@drawable/bg_notification_badge" android:textColor="@android:color/white"
+                        android:textSize="10sp" android:textStyle="bold" android:visibility="gone"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- 2. Streak / Steak Statistics Card -->
@@ -211,86 +194,6 @@
                 android:textColor="@color/color_primary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/card_mentor_ranking"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_input_field"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_nav_metor_ranking"
-                        android:contentDescription="@string/mentor_ranking_card_title" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/mentor_ranking_card_title"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_mentor_ranking_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="#108 / 120 Mentor"
-                        android:textColor="@color/color_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ProgressBar
-                        android:id="@+id/progress_mentor_xp"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="0dp"
-                        android:layout_height="8dp"
-                        android:layout_weight="1"
-                        android:progress="85"
-                        android:max="100"
-                        android:progressTint="@color/color_primary" />
-
-                    <TextView
-                        android:id="@+id/tv_mentor_xp_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:text="@string/mentor_xp_progress"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tv_mentor_next_goal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/mentor_xp_next_goal"
-                    android:textColor="@color/color_text_hint"
-                    android:textSize="11sp" />
-            </LinearLayout>
 
             <!-- 4. Personal Utilities Section -->
             <TextView

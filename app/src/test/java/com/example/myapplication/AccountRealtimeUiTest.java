@@ -36,6 +36,8 @@ public class AccountRealtimeUiTest {
     private final List<RecordedRequest> requests = Collections.synchronizedList(new ArrayList<>());
     private volatile boolean wrongPassword;
     private volatile boolean deadlineReminders;
+    private volatile boolean noticeFixture;
+    private volatile int unreadCount = 2;
 
     @Before
     public void setup() throws Exception {
@@ -47,6 +49,14 @@ public class AccountRealtimeUiTest {
                     @Override
                     public MockResponse dispatch(RecordedRequest r) {
                         requests.add(r);
+                        if (noticeFixture && r.getPath().startsWith("/api/mentors/9/highlights"))
+                            return new MockResponse().setHeader("Content-Type", "application/json").setBody("{\"success\":true,\"data\":[{\"scholarship_id\":55,\"title\":\"Real scholarship\",\"rank\":1,\"ranking_status\":\"established\"}]}");
+                        if (noticeFixture && r.getPath().startsWith("/api/notifications") && !r.getPath().contains("preferences")) {
+                            if (r.getPath().contains("read-all")) unreadCount=0;
+                            else if (r.getPath().contains("/42/read")) unreadCount=Math.max(0,unreadCount-1);
+                            String rows=r.getPath().contains("unread=true")?"[]":"[{\"id\":\"42\",\"title\":\"Upcoming scholarship\",\"type\":\"scholarship_deadline\",\"reference_id\":55,\"is_read\":"+(unreadCount<2)+"},{\"id\":\"43\",\"title\":\"Read notice\",\"is_read\":true}]";
+                            return new MockResponse().setHeader("Content-Type", "application/json").setBody("{\"success\":true,\"totalPages\":1,\"total\":2,\"unread_count\":"+unreadCount+",\"data\":"+rows+"}");
+                        }
                         if (r.getPath().equals("/api/notifications/preferences")) {
                             if ("PUT".equals(r.getMethod())) deadlineReminders = r.getBody().readUtf8().contains("true");
                             return new MockResponse().setHeader("Content-Type", "application/json")
@@ -130,6 +140,34 @@ public class AccountRealtimeUiTest {
         Intent detail = Shadows.shadowOf(a).getNextStartedActivity();
         assertEquals(ScholarshipDetailActivity.class.getName(), detail.getComponent().getClassName());
         assertEquals("55", detail.getStringExtra(ScholarshipDetailActivity.EXTRA_SCHOLARSHIP_ID));
+    }
+
+    @Test public void bellCountReadStateAndProfileHighlightsUseServerData() throws Exception {
+        noticeFixture=true;
+        HomeActivity home=open(HomeActivity.class);
+        TextView badge=home.findViewById(R.id.tv_notification_badge);
+        await(()->badge.getVisibility()==View.VISIBLE && badge.getText().toString().equals("2"));
+        NotificationsActivity notices=open(NotificationsActivity.class);
+        TextView summary=notices.findViewById(R.id.tv_notifications_summary);
+        await(()->summary.getText().toString().contains("2 chưa đọc"));
+        androidx.recyclerview.widget.RecyclerView list=notices.findViewById(R.id.recycler_notifications);
+        View unread=HomeMentorsUiTest.card(list,0),read=HomeMentorsUiTest.card(list,1);
+        assertEquals("Chưa đọc",((TextView)unread.findViewById(R.id.tv_notif_read_state)).getText().toString());
+        assertEquals("Đã đọc",((TextView)read.findViewById(R.id.tv_notif_read_state)).getText().toString());
+        unread.performClick();
+        await(()->summary.getText().toString().contains("1 chưa đọc"));
+        notices.findViewById(R.id.btn_mark_all_read).performClick();
+        await(()->summary.getText().toString().contains("0 chưa đọc"));
+        controllers.get(0).pause().resume();
+        await(()->badge.getVisibility()==View.GONE);
+        ProfileActivity profile=open(ProfileActivity.class);
+        ProfileScholarshipTags.load(profile,"9",true);
+        android.widget.LinearLayout tags=profile.findViewById(R.id.layout_profile_scholarship_tags);
+        await(()->tags.getChildCount()==1);
+        assertEquals("#1 · Real scholarship",((TextView)tags.getChildAt(0)).getText().toString());
+        tags.getChildAt(0).performClick();
+        Intent ranking=Shadows.shadowOf(profile).getNextStartedActivity();
+        assertEquals("55",ranking.getStringExtra(MentorRankingActivity.EXTRA_SCHOLARSHIP_ID));
     }
 
     @Test

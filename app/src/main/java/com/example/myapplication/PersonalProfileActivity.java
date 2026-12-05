@@ -212,6 +212,7 @@ public class PersonalProfileActivity extends AppCompatActivity {
 
     private void loadSavedProfileData() {
         SharedPreferences prefs = ProfileStore.prefs(this);
+        ProfileScholarshipTags.load(this, prefs.getString("id", null), prefs.getBoolean("verified_mentor", false));
         text(R.id.tv_profile_followers, prefs.getInt("followers", 0) + " người theo dõi", "");
         text(R.id.tv_profile_following, "Đang theo dõi " + prefs.getInt("following", 0), "");
         text(R.id.tv_profile_posts, prefs.getInt("posts", 0) + " bài viết", "");
