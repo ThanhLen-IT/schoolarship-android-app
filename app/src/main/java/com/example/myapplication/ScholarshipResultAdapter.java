@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.Date;
 import java.util.List;
 
 public class ScholarshipResultAdapter
@@ -40,9 +41,65 @@ public class ScholarshipResultAdapter
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Scholarship scholarship = scholarshipList.get(position);
         holder.tvName.setText(scholarship.getTitle());
-        holder.tvCategory.setText(
-                scholarship.getDegreeLevel() + " · " + scholarship.getFieldOfStudy());
-        holder.tvDeadline.setText("Hạn: " + scholarship.getDeadlineLabel());
+
+        String level = scholarship.getDegreeLevel();
+        String major = scholarship.getFieldOfStudy();
+        String categoryText = "";
+        if (level != null && !level.isEmpty()) {
+            categoryText = level;
+        }
+        if (major != null && !major.isEmpty()) {
+            if (!categoryText.isEmpty()) categoryText += " · ";
+            categoryText += major;
+        }
+        if (categoryText.isEmpty()) {
+            categoryText = "Đối tượng: Học sinh, Sinh viên";
+        }
+        holder.tvCategory.setVisibility(View.VISIBLE);
+        holder.tvCategory.setText(categoryText);
+
+        // Dòng 1: Hạn chót
+        String deadlineStr = scholarship.getDeadlineStr();
+        if (deadlineStr == null || deadlineStr.isEmpty()) {
+            deadlineStr = "Chưa công bố";
+        }
+        holder.tvDeadline.setText("Hạn chót: " + deadlineStr);
+
+        // Dòng 2: Trạng thái & Tính số ngày còn lại
+        Date deadlineDate = scholarship.getDeadlineDate();
+        boolean isExpired = scholarship.isExpired();
+        String statusText;
+
+        if (deadlineDate == null) {
+            statusText = "Chưa công bố hạn nộp";
+            if (holder.tvStatus != null) {
+                holder.tvStatus.setTextColor(android.graphics.Color.parseColor("#64748B"));
+            }
+        } else {
+            long diffMs = deadlineDate.getTime() - System.currentTimeMillis();
+            long days = diffMs / (1000L * 60 * 60 * 24);
+
+            if (isExpired || days < 0) {
+                statusText = "Đã hết hạn";
+                if (holder.tvStatus != null) {
+                    holder.tvStatus.setTextColor(android.graphics.Color.parseColor("#DC2626"));
+                }
+            } else if (days == 0) {
+                statusText = "Hôm nay là hạn chót";
+                if (holder.tvStatus != null) {
+                    holder.tvStatus.setTextColor(android.graphics.Color.parseColor("#15803D"));
+                }
+            } else {
+                statusText = "Còn " + days + " ngày";
+                if (holder.tvStatus != null) {
+                    holder.tvStatus.setTextColor(android.graphics.Color.parseColor("#15803D"));
+                }
+            }
+        }
+
+        if (holder.tvStatus != null) {
+            holder.tvStatus.setText("Trạng thái: " + statusText);
+        }
 
         RemoteImage.show(holder.ivLogo, scholarship.getImageUrl());
         holder.btnFollow.setText(remove == null ? "Lưu" : "Bỏ lưu");
@@ -93,7 +150,7 @@ public class ScholarshipResultAdapter
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView ivLogo;
-        TextView tvName, tvCategory, tvDeadline, btnFollow, tvFindMentor;
+        TextView tvName, tvCategory, tvDeadline, tvStatus, btnFollow, tvFindMentor;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -101,6 +158,7 @@ public class ScholarshipResultAdapter
             tvName = itemView.findViewById(R.id.tv_scholarship_name);
             tvCategory = itemView.findViewById(R.id.tv_scholarship_category);
             tvDeadline = itemView.findViewById(R.id.tv_scholarship_deadline);
+            tvStatus = itemView.findViewById(R.id.tv_scholarship_status);
             btnFollow = itemView.findViewById(R.id.btn_follow);
             tvFindMentor = itemView.findViewById(R.id.tv_find_mentor);
         }

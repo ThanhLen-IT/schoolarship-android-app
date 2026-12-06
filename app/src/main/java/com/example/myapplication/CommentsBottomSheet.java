@@ -21,6 +21,10 @@ final class CommentsBottomSheet {
     private final Runnable changed;
     private int page, pages = 1;
     private boolean loading;
+    private String replyToUser = null;
+    private final View replyIndicator;
+    private final TextView replyTargetText;
+
     private final RecyclerView.Adapter<RecyclerView.ViewHolder> adapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         public int getItemCount() { return items.size(); }
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
@@ -29,9 +33,28 @@ final class CommentsBottomSheet {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             PostComment row = items.get(position);
             OriginalListScreen.text(holder.itemView, R.id.tv_comment_author, row.user_name);
-            OriginalListScreen.text(holder.itemView, R.id.tv_comment_text, row.content);
+            
+            if (row.reply_to_name != null && !row.reply_to_name.isEmpty()) {
+                OriginalListScreen.text(holder.itemView, R.id.tv_comment_text, "Trả lời @" + row.reply_to_name + ": " + row.content);
+            } else {
+                OriginalListScreen.text(holder.itemView, R.id.tv_comment_text, row.content);
+            }
+
             OriginalListScreen.text(holder.itemView, R.id.tv_comment_time, OriginalUi.date(row.created_at, "dd/MM/yyyy HH:mm"));
             RemoteImage.show(holder.itemView.findViewById(R.id.iv_comment_avatar), row.user_avatar);
+
+            View btnReply = holder.itemView.findViewById(R.id.btn_reply_comment);
+            if (btnReply != null) {
+                btnReply.setOnClickListener(v -> {
+                    replyToUser = row.user_name;
+                    if (replyIndicator != null) replyIndicator.setVisibility(View.VISIBLE);
+                    if (replyTargetText != null) replyTargetText.setText("Đang trả lời " + row.user_name);
+                    if (input != null) {
+                        input.requestFocus();
+                        input.setHint("Trả lời @" + row.user_name + "...");
+                    }
+                });
+            }
         }
     };
     static void show(Activity owner, CommunityPost post, Runnable changed) { new CommentsBottomSheet(owner, post, null, changed); }
@@ -45,9 +68,22 @@ final class CommentsBottomSheet {
         input = view.findViewById(R.id.et_comment_input);
         send = view.findViewById(R.id.btn_send_comment);
         list = view.findViewById(R.id.recycler_comments);
+        replyIndicator = view.findViewById(R.id.layout_reply_indicator);
+        replyTargetText = view.findViewById(R.id.tv_reply_target_text);
+        View btnCancelReply = view.findViewById(R.id.btn_cancel_reply);
+
+        if (btnCancelReply != null) {
+            btnCancelReply.setOnClickListener(v -> {
+                replyToUser = null;
+                if (replyIndicator != null) replyIndicator.setVisibility(View.GONE);
+                if (input != null) input.setHint("Viết bình luận...");
+            });
+        }
+
         list.setLayoutManager(new LinearLayoutManager(owner)); list.setAdapter(adapter);
         RemoteImage.show(view.findViewById(R.id.iv_user_comment_avatar), ProfileStore.prefs(owner).getString("avatar", ""));
-        view.findViewById(R.id.btn_close_comments_sheet).setOnClickListener(v -> dialog.dismiss());
+        View btnClose = view.findViewById(R.id.btn_close_comments_sheet);
+        if (btnClose != null) btnClose.setOnClickListener(v -> dialog.dismiss());
         title.setOnClickListener(v -> load(page < pages ? page + 1 : 1));
         list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             public void onScrolled(RecyclerView view, int dx, int dy) {
@@ -58,9 +94,22 @@ final class CommentsBottomSheet {
             if (!ApiUi.requireLogin(owner)) return;
             String text = input.getText().toString().trim();
             if (text.isEmpty() || text.length() > 3000) { input.setError("Bình luận cần 1–3000 ký tự."); return; }
+            
+            if (replyToUser != null && !replyToUser.isEmpty()) {
+                text = "Trả lời @" + replyToUser + ": " + text;
+            }
+
+            final String sendText = text;
             send.setEnabled(false);
-            ApiUi.request(owner, (scholarshipId == null ? ApiClient.getApiService().addComment(ApiUi.bearer(owner), post.getId(), MobileForms.body("content", text)) : ApiClient.getApiService().addScholarshipComment(ApiUi.bearer(owner), scholarshipId, MobileForms.body("content", text))),
-                response -> { send.setEnabled(true); if (input.getText().toString().trim().equals(text)) input.setText(""); load(1); },
+            ApiUi.request(owner, (scholarshipId == null ? ApiClient.getApiService().addComment(ApiUi.bearer(owner), post.getId(), MobileForms.body("content", sendText)) : ApiClient.getApiService().addScholarshipComment(ApiUi.bearer(owner), scholarshipId, MobileForms.body("content", sendText))),
+                response -> { 
+                    send.setEnabled(true); 
+                    if (input.getText().toString().trim().equals(sendText) || input.getText().toString().trim().endsWith(sendText)) input.setText(""); 
+                    replyToUser = null;
+                    if (replyIndicator != null) replyIndicator.setVisibility(View.GONE);
+                    if (input != null) input.setHint("Viết bình luận...");
+                    load(1); 
+                },
                 message -> { send.setEnabled(true); ApiUi.error(owner, message); });
         });
         dialog.show(); load(1);
