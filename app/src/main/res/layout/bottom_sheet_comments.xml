@@ -42,9 +42,12 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cancel_button"
             android:src="@drawable/ic_arrow_back"
             android:rotation="-90"
-            android:contentDescription="@string/cancel_button" />
+            android:clickable="true"
+            android:focusable="true" />
+
     </LinearLayout>
 
     <View
@@ -64,6 +67,40 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="#E2E8F0" />
+
+    <!-- Reply Target Indicator Banner -->
+    <LinearLayout
+        android:id="@+id/layout_reply_indicator"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:background="#F1F5F9"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_reply_target_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Đang trả lời Nguyễn Văn A"
+            android:textColor="@color/color_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_cancel_reply"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:padding="2dp"
+            android:src="@drawable/ic_arrow_back"
+            android:rotation="-90"
+            android:contentDescription="@string/cancel_button"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
 
     <!-- Comment Input Bar -->
     <LinearLayout
