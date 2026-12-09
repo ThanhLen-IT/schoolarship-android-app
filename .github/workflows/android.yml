@@ -1,0 +1,54 @@
+name: Android build and tests
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up project JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, shutil, subprocess
+          sdkmanager = shutil.which('sdkmanager')
+          if not sdkmanager:
+              root = pathlib.Path(os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or '/usr/local/lib/android/sdk')
+              candidates = sorted(root.glob('cmdline-tools/*/bin/sdkmanager'))
+              sdkmanager = str(candidates[-1]) if candidates else None
+          if not sdkmanager:
+              raise SystemExit('sdkmanager is required on the Android runner')
+          subprocess.run([sdkmanager, '--licenses'], input='y\n' * 100, text=True, check=True)
+          subprocess.run([sdkmanager, 'platforms;android-37.0', 'build-tools;36.0.0'],
+                         input='y\n' * 100, text=True, check=True)
+          PY
+      - name: Run unit and UI tests, build APK and lint
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug lintDebug
+      - name: Upload APK and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-and-reports
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug*
+          if-no-files-found: ignore
+          retention-days: 14
